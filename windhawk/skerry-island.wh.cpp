@@ -1,8 +1,8 @@
 // ==WindhawkMod==
 // @id              skerry-island
 // @name            Skerry Island
-// @description     An island at the top of the screen with your music, notifications, meetings, deadlines, files, clipboard, notes, reminders, timers, sound, lyrics, weather, translation, a quick search, widgets, quick controls, a mirror and your coding agents, in thirteen looks from plain black to a pixel city, living ink and a neon sign
-// @version         0.11
+// @description     An island at the top of the screen for your music, notifications, deadlines, files, notes, timers and quick controls. It can also answer your coding agents, and comes in thirteen looks, from plain black to a neon sign
+// @version         1.0
 // @author          DRAGOX7
 // @github          https://github.com/DRAGOX7
 // @homepage        https://skerry-alpha.vercel.app
@@ -18,7 +18,16 @@
 A small island at the top of the screen. Closed, it shows the song that is
 playing, a running timer, or the time. Point at it and it opens.
 
+![The island opens in the Neon, Black and Pixel looks](https://raw.githubusercontent.com/DRAGOX7/skerry/main/windhawk/images/opening.gif)
+
+It starts in the Neon look. The pictures below are in Black, with made-up names
+and messages.
+
+![The closed island: clock, music, timers, volume, a code to copy, and the search](https://raw.githubusercontent.com/DRAGOX7/skerry/main/windhawk/images/closed.png)
+
 ## Pages
+
+![Files, notes, widgets, controls, notifications, translate, settings and the phone link](https://raw.githubusercontent.com/DRAGOX7/skerry/main/windhawk/images/pages.png)
 
 - **Music**: the cover, the song's position, the playback buttons, and the date
   and time beside it.
@@ -109,6 +118,8 @@ Both are off until you turn them on in the settings.
 
 ## Claude Code and Codex
 
+![A permission and a question on the island, and the list of agents](https://raw.githubusercontent.com/DRAGOX7/skerry/main/windhawk/images/agents.png)
+
 - Turn on "Claude Code and Codex" in the settings and open their page. It gives
   you a text to paste into a session of Claude Code or Codex. The agent then adds
   the island to its own settings file. The mod itself never changes that file.
@@ -144,6 +155,8 @@ the keyboard's language changes, when the internet goes away, and when a
 Bluetooth device connects. Each kind can be turned off.
 
 ## Looks
+
+![All thirteen looks](https://raw.githubusercontent.com/DRAGOX7/skerry/main/windhawk/images/looks.png)
 
 - **Black**: plain black, with the colours of the cover.
 - **Glass**: frosted glass over your desktop picture. Light runs over it when it
@@ -199,7 +212,8 @@ screen free for it.
   - Weather: the name of your city, or a place rounded to about a kilometre, goes
     to open-meteo.com. Without a city, Windows says where the PC is.
   - Translate: the text on the translate page goes to mymemory.translated.net. It
-    takes 480 letters at a time, and a limited number a day.
+    takes 480 letters at a time, and a limited number a day. To turn it off, remove
+    the "Translate" tab in the settings.
 - The quick search reads the names of the files in your desktop, documents,
   downloads, pictures, music, videos and OneDrive folders when you open it. They
   stay in memory on this PC for a few minutes. Only "Search the web" sends what
@@ -239,6 +253,16 @@ screen free for it.
 - Converting uses the codecs of Windows, puts the new file beside the old one and
   never changes the original.
 - The keyboard only goes to the island after you click a place to type in.
+
+## Other islands for Windhawk
+
+[Dynamic Island for Windows](https://windhawk.net/mods/dynamic-island-for-windows)
+is the one to take for torrents, hardware readings and song recognition.
+[Mac Island & Dock](https://windhawk.net/mods/mac-island-dock) also replaces the
+taskbar. This one is about things to do and to hand in: reminders, deadlines and
+meetings, files to and from a phone, and permissions and questions of coding
+agents that you answer on the island. Use one island at a time, because they all
+sit in the same place.
 
 This is the sister of [Skerry](https://skerry-alpha.vercel.app), a free app. You
 don't need the app to use the mod. If you have it, use one of them at a time, because both sit in the same
