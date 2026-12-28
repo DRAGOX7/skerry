@@ -28,6 +28,7 @@
 - [What it does](#what-it-does)
 - [Thirteen looks](#thirteen-looks)
 - [Install](#install)
+- [Windhawk version](#windhawk-version)
 - [Use it](#use-it)
 - [Privacy](#privacy)
 - [Build from source](#build-from-source)
@@ -86,6 +87,23 @@ Download **[DynamicIslandSetup-1.15.0.exe](https://github.com/DRAGOX7/skerry/rel
 - A newer installer updates it and keeps your notes, to-dos and settings (`%APPDATA%\DynamicIsland`).
 - Remove it in **Windows Settings > Apps**.
 - The installer isn't signed, so Windows warns about an unknown publisher.
+
+## Windhawk version
+
+The island also comes as a mod for [Windhawk](https://windhawk.net), a free program that adds mods to Windows. It has the same pages and the same thirteen looks, and it starts with Neon.
+
+<p align="center">
+  <img src="windhawk/images/page/tour.gif" width="820" alt="The Windhawk version opens and shows its pages in different looks">
+</p>
+
+It's [waiting for review](https://github.com/ramensoftware/windhawk-mods/pull/9308), so you won't find it in Windhawk's list yet. Until then, you can add it by hand:
+
+1. Install [Windhawk](https://windhawk.net) and open it.
+2. Choose **Create a New Mod**.
+3. Replace everything in the editor with the contents of [skerry-island.wh.cpp](windhawk/skerry-island.wh.cpp).
+4. Choose **Compile Mod**.
+
+Use the app or the mod, not both at once: they sit in the same place and listen to the same coding agents. In the mod, shortcuts can only be switched on or off, and Windows' own notification pop-ups stay.
 
 ## Use it
 
@@ -148,6 +166,7 @@ Then open http://localhost:4178.
 | --- | --- |
 | [DynamicIsland](DynamicIsland) | The app: C#, WPF, .NET 10 |
 | [setup](setup) | The installer and uninstaller: one C# file and a build script |
+| [windhawk](windhawk) | The Windhawk version: one C++ file, and the pictures for its page |
 | [website](website) | The site: plain HTML, CSS and JavaScript, nothing to build |
 | [docs](docs) | The logo |
 
