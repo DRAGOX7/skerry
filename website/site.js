@@ -498,6 +498,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-do]'
 
 /* Clock and download */
 function clock() { const d = new Date(), t = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }); for (const c of $$('.clock')) c.textContent = t; $('#date').textContent = d.toLocaleDateString('en-GB'); $('#day').textContent = d.toLocaleDateString('en', { weekday: 'long' }) + '\n' + d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }); $('#week').replaceChildren(...Array.from({ length: 7 }, (_, i) => { const x = new Date(d); x.setDate(d.getDate() + i - 3); return el(i === 3 ? 'b' : 'span', { textContent: x.getDate() }); })); } clock(); setInterval(clock, 5000);
+if (DOWNLOAD) for (const a of $$('.dl')) a.href = DOWNLOAD;
 $('#dl').append(...(DOWNLOAD ? [el('a', { className: 'btn', href: DOWNLOAD, textContent: 'Download for Windows' })] : [el('p', { textContent: 'There is no public download yet. Until there is, the desktop at the top of this page is the best way to see how it feels.' })]));
 
 for (const b of $$('.bars')) b.innerHTML = '<i></i>'.repeat(b.classList.contains('wide') ? 24 : 5); barSets = $$('.bars').map(b => [...b.children]);

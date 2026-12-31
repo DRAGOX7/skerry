@@ -338,7 +338,7 @@ of Claude Code's and Codex' settings.
 
 ## Memory
 
-About 55 MB private memory right after starting and about 85 MB in use, down from 216 MB in the first version:
+About 120 MB private memory after five hours of use (Task Manager shows about 46), down from 216 MB in the first version:
 
 | Change | Effect |
 | --- | --- |

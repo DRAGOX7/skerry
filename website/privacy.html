@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy in Skerry</title>
+<meta name="description" content="What Skerry sends, what it saves on your PC, and how to delete it. No account, no tracking and no server of our own.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://skerry-alpha.vercel.app/privacy.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Skerry"><meta property="og:url" content="https://skerry-alpha.vercel.app/privacy.html">
+<meta property="og:title" content="Privacy in Skerry"><meta property="og:description" content="What Skerry sends, what it saves on your PC, and how to delete it. No account, no tracking and no server of our own.">
+<meta property="og:image" content="https://skerry-alpha.vercel.app/img/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Skerry island playing a song above a small rocky island at sea">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23fff'/%3E%3Crect x='20' y='9' width='24' height='9' rx='4.5'/%3E%3Cpath d='M9 52c5-6 9-9 14-10 3-.6 5-4 9-4s6 3 9 4c5 1 9 4 14 10z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@100..125,500..800&family=Rethink+Sans:wght@400..700&display=swap">
+<link rel="stylesheet" href="site.css"><link rel="stylesheet" href="page.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="nav"><a class="logo" href="./" aria-label="Skerry, home"><i></i><span>Skerry</span></a><nav aria-label="Main"><a href="whats-new.html">What’s new</a><a href="install.html">Install help</a><a href="privacy.html" aria-current="page">Privacy</a><a class="btn small" href="./#get">Get it</a></nav></header>
+<main class="doc" id="main">
+<h1>Privacy</h1><p class="lead">Skerry has no account, no tracking, no ads and no server of its own. The people who make it receive nothing about you from the app. Last changed on 31 December 2026.</p>
+<h2>What the app sends</h2><p>These features use the internet. Lyrics and weather are on from the start, and you can switch both off in Settings. The rest wait until you use them.</p>
+<dl><div><dt>Lyrics</dt><dd>The song’s title, artist, album and length, to <a href="https://lrclib.net">LRCLIB</a>.</dd></div>
+<div><dt>Weather</dt><dd>Your location rounded to about 1 km, or a city you type, to <a href="https://open-meteo.com">Open-Meteo</a>.</dd></div>
+<div><dt>Prayer times</dt><dd>Worked out on your PC. Only a city you type is looked up, with Open-Meteo.</dd></div>
+<div><dt>Translate</dt><dd>The text you ask it to translate, to <a href="https://mymemory.translated.net">MyMemory</a>.</dd></div>
+<div><dt>Web search</dt><dd>What you typed, to Google in your browser, only when you pick that line.</dd></div>
+<div><dt>Calendar, Moodle</dt><dd>It downloads the private links you paste, from the site they belong to. Nothing else is sent.</dd></div>
+<div><dt>Phone sharing</dt><dd>Your files, encrypted, straight over your Wi-Fi to the phone that scanned the code.</dd></div></dl>
+<p>As with any web page, the service you reach also sees your internet address. Each one has its own privacy rules.</p>
+<h2>What stays on your PC</h2>
+<ul><li><b>Notes, to-dos, settings and the links you paste</b> are kept in one ordinary file, <code>%APPDATA%\DynamicIsland\settings.json</code>. It isn’t encrypted, so anyone who can use your Windows account can open it.</li>
+<li><b>The shelf</b> remembers where your files are. It doesn’t upload them.</li>
+<li><b>Errors</b> are written to <code>error.log</code> in the same folder. The file is never sent.</li>
+<li><b>Copied text</b> is kept in memory and gone when you quit. Copies that password managers mark as private are skipped.</li>
+<li><b>Windows notifications</b> are read from Windows’ own list to show them, and never saved.</li>
+<li><b>The camera</b> is on only while the mirror is open. Nothing is recorded.</li>
+<li><b>Text from the screen</b> is read by Windows on your PC.</li>
+<li><b>Coding agents</b> talk to the island inside your PC only. If you connect Claude Code or Codex, Skerry adds a few lines to that program’s settings, and removes them when you disconnect or uninstall. The usage widget reads the times and token counts from Claude Code’s own logs, and doesn’t keep or send the messages.</li></ul>
+<h2>How to delete it</h2><p>Open Windows Settings, then Apps, find Dynamic Island and choose Uninstall. Tick “Delete those as well” to remove your notes, to-dos and settings too. If you leave it unticked, they stay in case you come back.</p>
+<h2>This website</h2><p>The site sets no cookies and has no analytics. What you type on the sample desktop stays in your browser. The page is hosted by Vercel, its fonts come from Google Fonts, one script comes from cdnjs, and the download comes from GitHub. Those companies see your internet address when your browser asks them for a file.</p>
+<h2>Check it, or ask</h2><p>Skerry is open source, so anyone can <a href="https://github.com/DRAGOX7/skerry">read the code</a>. For questions, <a href="https://github.com/DRAGOX7/skerry/issues">open an issue on GitHub</a>. Issues are public, so leave out anything private.</p>
+</main>
+<footer><a class="logo" href="./"><i></i><span>Skerry</span></a><p class="links"><a href="whats-new.html">What’s new</a><a href="install.html">Install help</a><a href="privacy.html">Privacy</a><a href="https://github.com/DRAGOX7/skerry">Source on GitHub</a></p><p>Not connected to Apple, Microsoft, Spotify or Anthropic: their names are theirs.</p></footer>
+</body>
+</html>

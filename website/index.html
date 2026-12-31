@@ -7,6 +7,11 @@
 <meta name="claude:search" content="Product website for Skerry, a dynamic island for the Windows desktop, similar to NotchNook or WinFloat. A black page with a working Windows desktop: drag and snap windows, open File Explorer, Edge, Spotify, VS Code, Claude Code and Settings from the taskbar, play music, start timers and answer a coding agent from the island. Below it are a bento grid of live feature tiles, the thirteen looks of the island, a list of the smaller features, pictures of the app, privacy facts and questions.">
 <meta name="description" content="Skerry puts an island at the top of your Windows desktop for music, files, timers, meetings and coding agents. Try it on a working desktop, right on this page.">
 <meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://skerry-alpha.vercel.app/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Skerry"><meta property="og:url" content="https://skerry-alpha.vercel.app/">
+<meta property="og:title" content="Skerry: a Dynamic Island for Windows"><meta property="og:description" content="Music, files, timers and coding agents at the top edge of Windows. Free and open source. Try it on a working desktop, right in your browser.">
+<meta property="og:image" content="https://skerry-alpha.vercel.app/img/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Skerry island playing a song above a small rocky island at sea">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23fff'/%3E%3Crect x='20' y='9' width='24' height='9' rx='4.5'/%3E%3Cpath d='M9 52c5-6 9-9 14-10 3-.6 5-4 9-4s6 3 9 4c5 1 9 4 14 10z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@100..125,500..800&family=Rethink+Sans:wght@400..700&display=swap">
@@ -21,6 +26,7 @@
 <section class="hero" id="top">
   <h1>Your desktop has <span class="isle">an island</span> now</h1>
   <p>Music, files, timers and coding agents, at the top edge of Windows. This desktop works, so go ahead and use it.</p>
+  <p class="free"><a class="btn small dl" href="https://github.com/DRAGOX7/skerry/releases/latest">Download for Windows</a><span><a href="https://github.com/DRAGOX7/skerry">Free and open source</a></span></p>
 
   <div class="laptop"><svg class="lapkeys" viewBox="0 0 10000 7025" aria-hidden="true"></svg><div class="bezel"><canvas class="skin glow" aria-hidden="true"></canvas><div class="desk" id="desk">
     <canvas id="wall" aria-hidden="true"></canvas>
@@ -86,7 +92,7 @@
     <article class="tile t-tr"><div class="head"><h3>Translate as you type</h3></div><blockquote id="trOut" lang="es"></blockquote><p class="from">Where does the ferry leave from?</p><div class="langs" id="langs" role="group" aria-label="Language"></div></article>
     <article class="tile t-sky"><div class="head"><h3>Weather</h3></div><b class="deg">12°</b><p>Cloudy, sample data</p><div class="days" id="days"></div></article>
     <article class="tile t-clip"><div class="head"><h3>Clipboard, searchable</h3></div><input id="clipIn" type="search" placeholder="Search clipboard" aria-label="Search the sample clipboard" autocomplete="off"><ul id="clipOut"></ul></article>
-    <article class="tile t-mem"><div class="head"><h3>Light on memory</h3></div><b class="num">85 MB</b><p>After half an hour of use, on the laptop it was built on. It starts at 55, and the first version used 216.</p><div class="cmp"><i></i><i></i></div></article>
+    <article class="tile t-mem"><div class="head"><h3>Light on memory</h3></div><b class="num">120 MB</b><p>After five hours of use, on the laptop it was built on. Task Manager shows about 46, because it leaves some out. The first version used 216.</p><div class="cmp"><i></i><i></i></div></article>
     <article class="tile t-keys"><div class="head"><h3>Two keys from anywhere</h3><p>Open it, then pick a tab with a number. Try it on this page.</p></div><div class="kbd" aria-label="Ctrl, Alt and I"><kbd data-k="Control">Ctrl</kbd><kbd data-k="Alt">Alt</kbd><kbd data-k="i">I</kbd></div></article>
     <article class="tile t-todo"><div class="head"><h3>To-dos that speak up</h3><p>Type the time with the words. The app reads Arabic too, and reminds you even after a restart.</p></div><div class="todo"></div><div class="foot"><button class="pill" id="tea">Try “Tea in 5 seconds”</button></div></article>
     <article class="tile t-due"><div class="head"><h3>Deadlines from Moodle</h3><p>Paste your university’s calendar link once. The island shows what’s due next, and reminds you a day before and again three hours before.</p></div><ul id="due"></ul><div class="foot"><button class="pill" id="dueTry">See a reminder</button><small>“Due Friday 0:00” really means Thursday night, so that’s what it shows</small></div></article>
@@ -145,7 +151,7 @@
 </section>
 
 <section class="wrap priv" id="privacy">
-  <div><h2>What leaves your PC</h2><p class="sub">No account, no tracking and no server of our own. These features send or fetch something. Lyrics and weather are on from the start and can be switched off. The rest wait until you use them.</p></div>
+  <div><h2>What leaves your PC</h2><p class="sub">No account, no tracking and no server of our own. These features send or fetch something. Lyrics and weather are on from the start and can be switched off. The rest wait until you use them. <a class="more" href="privacy.html">Read the full privacy page</a></p></div>
   <ul class="out"><li><b>Lyrics</b><span>Song title, artist, album and length, to LRCLIB</span></li><li><b>Weather</b><span>Your location rounded to about 1 km, or a city you type, to Open-Meteo</span></li><li><b>Translate</b><span>Only the text you ask it to translate, to MyMemory</span></li><li><b>Calendar and deadlines</b><span>Nothing is sent. It downloads the private links you paste</span></li><li><b>Web search</b><span>What you typed, to Google, only when you pick that line</span></li><li><b>Prayer times</b><span>Worked out on your PC. Only a city you type is looked up, with Open-Meteo</span></li><li><b>Phone sharing</b><span>Your files, encrypted, straight over your Wi-Fi to the phone that scanned the code</span></li></ul>
   <ul class="stays"><li><b>Clipboard</b>Kept in memory, gone when you quit. Copies that password managers mark as private are skipped.</li><li><b>Notes and to-dos</b>One file on your PC.</li><li><b>Camera</b>On only while the mirror is open. Nothing is saved.</li><li><b>Windows notifications</b>Read from Windows’ own list and never saved.</li><li><b>Text from the screen</b>Windows reads it on your PC.</li><li><b>Agents</b>They talk to the island inside your PC. Web pages can’t.</li></ul>
 </section>
@@ -157,9 +163,9 @@
   <details><summary>What can’t it do yet?</summary><p>It shows on one screen at a time, and you choose which. Your calendar is read only, so you can’t add events from the island. Moodle’s link doesn’t say what you’ve handed in, so you tick that off yourself. To-dos and reminders live on this PC and don’t reach your phone. It shows other apps’ notifications, but you can’t answer them from there. Brightness works on laptop screens only. Windows’ own volume pop-up still appears next to it. Airplane mode, energy saver and night light open their settings page, because Windows doesn’t let apps switch them.</p></details>
 </div></section>
 
-<section class="get" id="get"><canvas class="skin" aria-hidden="true"></canvas><div class="lid" aria-hidden="true"><i class="cover sm"></i><b class="clock">12:00</b><span class="bars"></span></div><h2>Put it on your own screen</h2><div id="dl"></div><p class="btns"><a class="btn ghost" href="https://github.com/DRAGOX7/skerry">Source on GitHub</a><a class="btn ghost" href="#top">Back to the desktop</a></p></section>
+<section class="get" id="get"><canvas class="skin" aria-hidden="true"></canvas><div class="lid" aria-hidden="true"><i class="cover sm"></i><b class="clock">12:00</b><span class="bars"></span></div><h2>Put it on your own screen</h2><div id="dl"></div><p class="btns"><a class="btn ghost" href="https://github.com/DRAGOX7/skerry">Source on GitHub</a><a class="btn ghost" href="install.html">Install help</a></p></section>
 </main>
-<footer><a class="logo" href="#top"><i></i><span>Skerry</span></a><p>A skerry is a small rocky island. Songs, files and sessions on this page are samples. Not connected to Apple, Microsoft, Spotify or Anthropic: their names and icons are theirs. Icons from <a href="https://selfh.st/icons/">selfh.st/icons</a> (CC BY 4.0), Fluent UI and SVG Logos.</p></footer>
+<footer><a class="logo" href="#top"><i></i><span>Skerry</span></a><p class="links"><a href="whats-new.html">What’s new</a><a href="install.html">Install help</a><a href="privacy.html">Privacy</a><a href="https://github.com/DRAGOX7/skerry">Source on GitHub</a></p><p>A skerry is a small rocky island. Songs, files and sessions on this page are samples. Not connected to Apple, Microsoft, Spotify or Anthropic: their names and icons are theirs. Icons from <a href="https://selfh.st/icons/">selfh.st/icons</a> (CC BY 4.0), Fluent UI and SVG Logos.</p></footer>
 <p id="say" class="sr" aria-live="polite"></p>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
 <script src="site.js"></script>
