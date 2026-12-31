@@ -180,9 +180,7 @@ For a pull request, keep one change per request, and say how you checked it.
 
 ## Acknowledgements
 
-- Ideas from [boring.notch](https://github.com/TheBoredTeam/boring.notch), NotchPeninsula, WindowslandOverlay, [Fuwni/dynamic-island-windows](https://github.com/Fuwni/dynamic-island-windows), WinFloat and "Notch for Windows".
-- Lyrics from [LRCLIB](https://lrclib.net), weather from [Open-Meteo](https://open-meteo.com), translation from [MyMemory](https://mymemory.translated.net).
-- App icons on the website from [selfh.st/icons](https://selfh.st/icons/).
+
 - Not connected to Apple, Microsoft, Spotify or Anthropic. Their names and marks belong to them.
 
 ## License
