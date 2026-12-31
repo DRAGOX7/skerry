@@ -113,6 +113,46 @@ namespace DynamicIsland.Services
             return bmp;
         }
 
+        /// <summary>Clear glass: the desktop picture behind the island's window, softened only a little, so what is there can still be made out.
+        /// One spot per point of the window; livelier and darker, and darkest where the picture is bright, so white words stay readable.</summary>
+        public static BitmapSource Clear(int w, int h, GlassScene scene)
+        {
+            var grid = new double[w * h * 3];
+            byte[] wall = null; int ww = 0, wh = 0;
+            if (scene.Wall != null)
+            {
+                ww = scene.Wall.PixelWidth; wh = scene.Wall.PixelHeight;
+                wall = new byte[ww * wh * 4];
+                new FormatConvertedBitmap(scene.Wall, PixelFormats.Bgra32, null, 0).CopyPixels(wall, ww * 4, 0);
+            }
+            double mw = scene.Monitor.Width, mh = scene.Monitor.Height, fx = mw / Math.Max(1, ww), fy = mh / Math.Max(1, wh);
+            double kx, ky;
+            if (scene.Style == 2) { kx = fx; ky = fy; }
+            else kx = ky = scene.Style switch { 6 => Math.Min(fx, fy), 0 => 1, _ => Math.Max(fx, fy) };
+            double ox = (mw - ww * kx) / 2, oy = (mh - wh * ky) / 2, left = scene.Window.X - scene.Monitor.X, top = scene.Window.Y - scene.Monitor.Y;
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    int u = (int)Math.Floor(((x + 0.5) * scene.Scale + left - ox) / kx), v = (int)Math.Floor(((y + 0.5) * scene.Scale + top - oy) / ky), i = (y * w + x) * 3;
+                    if (wall != null && u >= 0 && v >= 0 && u < ww && v < wh) { int o = (v * ww + u) * 4; grid[i] = wall[o + 2]; grid[i + 1] = wall[o + 1]; grid[i + 2] = wall[o]; }
+                    else { grid[i] = scene.Plain.R; grid[i + 1] = scene.Plain.G; grid[i + 2] = scene.Plain.B; }
+                }
+            for (int pass = 0; pass < 3; pass++) grid = BoxBlur(grid, w, h, 3);
+            var px = new byte[w * h * 4];
+            for (int i = 0, o = 0; o < px.Length; i += 3, o += 4)
+            {
+                double r = grid[i], g = grid[i + 1], b = grid[i + 2], grey = (r + g + b) / 3;
+                r = Math.Clamp(grey + (r - grey) * 1.2, 0, 255) * 0.56; g = Math.Clamp(grey + (g - grey) * 1.2, 0, 255) * 0.56; b = Math.Clamp(grey + (b - grey) * 1.2, 0, 255) * 0.56;
+                const double cap = 0.135; // white words on it: at least 5.5 to 1
+                double lum = Lum(r, g, b);
+                if (lum > cap) { double k = Math.Pow(cap / lum, 1 / 2.2); r *= k; g *= k; b *= k; }
+                px[o] = (byte)(b + 0.5); px[o + 1] = (byte)(g + 0.5); px[o + 2] = (byte)(r + 0.5); px[o + 3] = 255;
+            }
+            var bmp = BitmapSource.Create(w, h, 96, 96, PixelFormats.Pbgra32, null, px, w * 4);
+            bmp.Freeze();
+            return bmp;
+        }
+
         static double Lum(double r, double g, double b)
         {
             static double L(double c) { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4); }

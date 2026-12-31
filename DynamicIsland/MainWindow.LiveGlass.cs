@@ -51,7 +51,8 @@ namespace DynamicIsland
                 };
             }
             // the island itself: a tint over the glass, darker below, so words stay easy to read on anything behind it
-            IslandShape.Fill = LiveGlass ? GlassTint : Tones.Of("Page");
+            IslandShape.Fill = LiveGlass ? GlassFill : Tones.Of("Page");
+            LayGlass();
             Bubble.Background = Bubble.BorderBrush = LiveGlass ? GlassBubble : Tones.Of("Page");
             MessageBody.Foreground = LiveGlass ? MessageOnGlass : Tones.Of("Body");
             PlaceGlass();

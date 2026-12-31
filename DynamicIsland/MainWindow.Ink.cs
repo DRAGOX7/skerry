@@ -96,6 +96,8 @@ namespace DynamicIsland
         void InkClicks() { if (!_settings.GhostOverApps) SetClickThrough(InkUnderPointer()); else PollGhost(); }
 
         /// <summary>Once per frame. Returns false when the ink has come to rest.</summary>
+        bool InkMoves => InkOn && _inkOut && _clock.Elapsed.TotalSeconds - _inkMoved < 1.2;
+
         bool StepInk(double dt)
         {
             if (!InkOn || !_inkOut || _hiddenForFullscreen) return false;

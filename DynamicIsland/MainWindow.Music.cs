@@ -220,7 +220,7 @@ namespace DynamicIsland
             if (!BarsVisible) return false;
             _barClock += dt;
             _barAccum += dt;
-            if (_barAccum < 1 / 30.0) return true;   // 30 fps is plenty for bars and halves redraws
+            if (_barAccum < 1 / 40.0) return true;   // about 30 a second is plenty for bars
             double step = _barAccum;
             _barAccum = 0;
 

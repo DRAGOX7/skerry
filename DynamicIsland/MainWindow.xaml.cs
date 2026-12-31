@@ -548,6 +548,7 @@ namespace DynamicIsland
             TickMessages();
             TickSearch();
             TickGhost();
+            if (_tickCount % 2 == 0) TickGlass();
             if (_expanded) TickExpanded();
 
             if (_transient is Mode t && t != Mode.Alert && DateTime.Now >= _transientUntil) UpdateMode();
@@ -573,13 +574,24 @@ namespace DynamicIsland
 
         // ------------------------------------------------------------------ springs + shape
 
+        /// <summary>The bars and the looks' music only change some 30 times a second. Asking for every refresh of the screen for them
+        /// (144 a second on some) redraws the island for nothing, so once nothing is quick any more, this slower beat takes over.</summary>
+        readonly DispatcherTimer _calm = new(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(30) };
+        bool _everyRefresh, _calmReady;
+
         void StartRendering()
         {
-            if (_rendering) return;
+            if (!_calmReady) { _calmReady = true; _calm.Tick += (_, _) => Step(); }
+            if (!_rendering) _lastFrame = -1;
             _rendering = true;
-            _lastFrame = -1;
+            if (_everyRefresh) return;
+            _everyRefresh = true;
+            _calm.Stop();
             CompositionTarget.Rendering += OnRendering;
         }
+
+        /// <summary>Something that needs every refresh to look smooth: ink that moves, sparks, bats, a wave of lights, a sign that starts.</summary>
+        bool Quick => InkMoves || _bolts.Count > 0 || _flyers.Count > 0 || _bladeStage != 0 || _pixelWave >= 0 || _neonAge >= 0;
 
         void OnRendering(object sender, EventArgs e)
         {
@@ -588,6 +600,11 @@ namespace DynamicIsland
                 if (re.RenderingTime == _lastRenderTime) return; // fires more than once per frame
                 _lastRenderTime = re.RenderingTime;
             }
+            Step();
+        }
+
+        void Step()
+        {
             double now = _clock.Elapsed.TotalSeconds;
             double dt = _lastFrame < 0 ? 1 / 60.0 : Math.Min(now - _lastFrame, 1 / 20.0);
             _lastFrame = now;
@@ -600,11 +617,14 @@ namespace DynamicIsland
             // Shrink the window back only once the collapse has fully settled, so nothing is cut off mid-spring.
             if (!moving && Height > HeightFor(_mode)) Height = HeightFor(_mode);
 
-            if (!moving && !bars && !ink)
+            bool rest = !moving && !bars && !ink;
+            if (_everyRefresh && (rest || !moving && !Quick))
             {
                 CompositionTarget.Rendering -= OnRendering;
-                _rendering = false;
+                _everyRefresh = false;
+                if (!rest) _calm.Start();
             }
+            if (rest) { _calm.Stop(); _rendering = false; }
         }
 
         void UpdateShape()

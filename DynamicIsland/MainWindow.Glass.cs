@@ -15,7 +15,7 @@ namespace DynamicIsland
 
         bool GlassOn => _settings.Look == "glass";
 
-        static readonly Brush GlassRim = Frozen(new LinearGradientBrush(Color.FromArgb(0xB8, 0xFF, 0xFF, 0xFF), Color.FromArgb(0x48, 0xFF, 0xFF, 0xFF), 90));
+        static readonly Brush GlassRim = Frozen(new LinearGradientBrush(Color.FromArgb(0x90, 0xFF, 0xFF, 0xFF), Color.FromArgb(0x50, 0xFF, 0xFF, 0xFF), 90));
         static Brush Frozen(Brush b) { b.Freeze(); return b; }
 
         void InitGlass()
@@ -26,7 +26,7 @@ namespace DynamicIsland
             Microsoft.Win32.SystemEvents.DisplaySettingsChanged += (_, _) => Again();
         }
 
-        void RepaintGlass() { if (GlassOn) { _clothPainted = default; UpdateSuit(); } }
+        void RepaintGlass() { if (GlassOn) { _clothPainted = default; _clearFor = default; UpdateSuit(); } }
 
         /// <summary>The desktop picture and where the island is over it. Read here, painted on another thread.</summary>
         GlassScene Scene()

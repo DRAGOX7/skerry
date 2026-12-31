@@ -41,6 +41,13 @@ namespace DynamicIsland.Services
         FileSystemWatcher _watcher;
         bool _running, _reading, _again, _first;
 
+        // Reading the list can itself change the file (Windows keeps its own notes in there). Taking such a change for news means
+        // reading without end, and Windows' notification service works for every reading. So a change that comes with a reading
+        // of ours waits, longer each time nothing new was found; any other change is still looked at right away.
+        static readonly TimeSpan Echo = TimeSpan.FromMilliseconds(300);
+        DateTime _readEnded, _soonAt, _lastOutside;
+        int _echoes, _nothing, _told;
+
         public IReadOnlyList<AppMessage> Current { get; private set; } = Array.Empty<AppMessage>();
         /// <summary>New ones, oldest first.</summary>
         public event Action<List<AppMessage>> Arrived;
@@ -81,7 +88,7 @@ namespace DynamicIsland.Services
                 if (Directory.Exists(dir))
                 {
                     _watcher = new FileSystemWatcher(dir, "wpndatabase.db*") { NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.Size };
-                    _watcher.Changed += (_, _) => _ui.BeginInvoke(Soon);
+                    _watcher.Changed += (_, _) => { if (System.Threading.Interlocked.Exchange(ref _told, 1) == 0) _ui.BeginInvoke(Soon); };
                     _watcher.EnableRaisingEvents = true;
                 }
             }
@@ -90,7 +97,20 @@ namespace DynamicIsland.Services
             Check();
         }
 
-        void Soon() { if (_running && !_soon.IsEnabled) _soon.Start(); }
+        void Soon()
+        {
+            _told = 0;
+            if (!_running) return;
+            var now = DateTime.UtcNow;
+            bool echo = _reading || now - _readEnded < Echo;
+            if (!echo) { if (now - _lastOutside > TimeSpan.FromSeconds(20)) _nothing = 0; _lastOutside = now; }
+            var at = now + TimeSpan.FromMilliseconds(echo ? Math.Min(2000 << Math.Min(_echoes, 3), 15000) : Math.Min(120 << Math.Min(_nothing, 5), 3000));
+            if (_soon.IsEnabled && _soonAt <= at) return;
+            _soonAt = at;
+            _soon.Stop();
+            _soon.Interval = at - now;
+            _soon.Start();
+        }
 
         public async void Check()
         {
@@ -104,14 +124,16 @@ namespace DynamicIsland.Services
                     _again = false;
                     var list = await _source.ReadAsync();
                     if (!_running) return;
-                    Take(list);
+                    bool news = Take(list);
+                    _echoes = news ? 0 : _echoes + 1;
+                    _nothing = news ? 0 : _nothing + 1;
                 } while (_again);
             }
             catch (Exception ex) { App.Trace("Notifications: " + ex.Message); }
-            finally { _reading = false; }
+            finally { _reading = false; _readEnded = DateTime.UtcNow; }
         }
 
-        void Take(List<AppMessage> list)
+        bool Take(List<AppMessage> list)
         {
             var fresh = list.Where(m => !_known.Contains(m.Id) && DateTime.Now - m.At < Fresh).OrderBy(m => m.At).ToList();
             bool same = list.Count == Current.Count && list.All(m => _known.Contains(m.Id));
@@ -122,6 +144,7 @@ namespace DynamicIsland.Services
             _first = false;
             if (!same) Changed?.Invoke();
             if (!first && fresh.Count > 0) Arrived?.Invoke(fresh);
+            return !same;
         }
 
         public void Remove(AppMessage m)

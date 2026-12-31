@@ -36,7 +36,8 @@ namespace DynamicIsland.Interop
         readonly Compositor _comp;
         readonly DesktopWindowTarget _target;
         readonly ContainerVisual _root;
-        readonly SpriteVisual _glass;
+        readonly ContainerVisual _glass;
+        readonly SpriteVisual _frost, _light;
         readonly CompositionRoundedRectangleGeometry _shape;
         (int x, int y, int w, int h) _place = (-1, -1, -1, -1);
         Rect _hit = Rect.Empty;
@@ -71,8 +72,17 @@ namespace DynamicIsland.Interop
             _target = DesktopWindowTarget.FromAbi(raw);
             _root = _comp.CreateContainerVisual();
             _target.Root = _root;
-            _glass = _comp.CreateSpriteVisual();
-            _glass.Brush = _comp.CreateHostBackdropBrush();
+            // Two sheets of the same blur, one of them see-through from the start: changing the see-through of a sheet
+            // that is already on the screen leaves the part below its old height without any blur.
+            _glass = _comp.CreateContainerVisual();
+            _frost = _comp.CreateSpriteVisual();
+            _light = _comp.CreateSpriteVisual();
+            _frost.Brush = _light.Brush = _comp.CreateHostBackdropBrush();
+            _frost.RelativeSizeAdjustment = _light.RelativeSizeAdjustment = Vector2.One;
+            _light.Opacity = 0.6f;
+            _light.IsVisible = false;
+            _glass.Children.InsertAtTop(_frost);
+            _glass.Children.InsertAtTop(_light);
             _shape = _comp.CreateRoundedRectangleGeometry();
             _glass.Clip = _comp.CreateGeometricClip(_shape);
             _root.Children.InsertAtTop(_glass);
@@ -106,7 +116,15 @@ namespace DynamicIsland.Interop
             SetWindowRgn(Handle, CreateRoundRectRgn((int)hit.X, (int)hit.Y, (int)hit.Right, (int)hit.Bottom, d, d), false); // Windows owns the region now
         }
 
+        /// <summary>Clear lets a part of the sharp picture through Windows' blur; frosted does not.</summary>
+        public void Clear(bool on)
+        {
+            _frost.IsVisible = !on;
+            _light.IsVisible = on;
+        }
+
         /// <summary>Fades the glass with the island (the ghost, a full-screen app).</summary>
+
         public void Fade(double to, double ms)
         {
             var a = _comp.CreateScalarKeyFrameAnimation();
