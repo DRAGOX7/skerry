@@ -1,8 +1,6 @@
 <p align="center">
-  <img src="docs/logo.svg" width="88" height="88" alt="The Skerry logo: a black island at the top of a white screen, above a small rock">
+  <img src="docs/header.webp" width="100%" alt="Skerry, a Dynamic Island for Windows: the black island playing a song at the top of the picture, with the Neon and Sticker looks beside it, above a small rock in the sea at night">
 </p>
-
-<h1 align="center">Skerry</h1>
 
 <p align="center">
   A Dynamic Island for Windows. Music, timers, files, coding agents and your PC's notices,<br>
