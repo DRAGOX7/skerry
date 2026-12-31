@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="docs/header.webp" width="100%" alt="Skerry, a Dynamic Island for Windows: the black island playing a song at the top of the picture, with the Neon and Sticker looks beside it, above a small rock in the sea at night">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/header.webp">
+    <img src="docs/header-motion.webp" width="100%" alt="Skerry, a Dynamic Island for Windows: the island plays a song at the top of the picture and changes from the Black look to Neon, Pixel and Sticker, while the sea around a small rock changes colour with it">
+  </picture>
 </p>
 
 <p align="center">
