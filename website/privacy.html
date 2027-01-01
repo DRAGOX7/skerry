@@ -20,7 +20,7 @@
 <a class="skip" href="#main">Skip to the text</a>
 <header class="nav"><a class="logo" href="./" aria-label="Skerry, home"><i></i><span>Skerry</span></a><nav aria-label="Main"><a href="whats-new.html">What’s new</a><a href="install.html">Install help</a><a href="privacy.html" aria-current="page">Privacy</a><a class="btn small" href="./#get">Get it</a></nav></header>
 <main class="doc" id="main">
-<h1>Privacy</h1><p class="lead">Skerry has no account, no tracking, no ads and no server of its own. The people who make it receive nothing about you from the app. Last changed on 31 December 2026.</p>
+<h1>Privacy</h1><p class="lead">Skerry has no account, no tracking, no ads and no server of its own. The people who make it receive nothing about you from the app. Last changed on 1 January 2027.</p>
 <h2>What the app sends</h2><p>These features use the internet. Lyrics and weather are on from the start, and you can switch both off in Settings. The rest wait until you use them.</p>
 <dl><div><dt>Lyrics</dt><dd>The song’s title, artist, album and length, to <a href="https://lrclib.net">LRCLIB</a>.</dd></div>
 <div><dt>Weather</dt><dd>Your location rounded to about 1 km, or a city you type, to <a href="https://open-meteo.com">Open-Meteo</a>.</dd></div>
@@ -31,9 +31,9 @@
 <div><dt>Phone sharing</dt><dd>Your files, encrypted, straight over your Wi-Fi to the phone that scanned the code.</dd></div></dl>
 <p>As with any web page, the service you reach also sees your internet address. Each one has its own privacy rules.</p>
 <h2>What stays on your PC</h2>
-<ul><li><b>Notes, to-dos, settings and the links you paste</b> are kept in one ordinary file, <code>%APPDATA%\DynamicIsland\settings.json</code>. It isn’t encrypted, so anyone who can use your Windows account can open it.</li>
+<ul><li><b>Notes, to-dos and settings</b> are kept in ordinary files in <code>%LOCALAPPDATA%\Skerry</code>. They aren’t encrypted, so anyone who can use your Windows account can open them. The calendar and Moodle links you paste are locked to your Windows account.</li>
+<li><b>Coming from version 1?</b> Its file, <code>%APPDATA%\DynamicIsland\settings.json</code>, stays as it was in case you go back. Uninstalling removes it too, if you tick the box below.</li>
 <li><b>The shelf</b> remembers where your files are. It doesn’t upload them.</li>
-<li><b>Errors</b> are written to <code>error.log</code> in the same folder. The file is never sent.</li>
 <li><b>Copied text</b> is kept in memory and gone when you quit. Copies that password managers mark as private are skipped.</li>
 <li><b>Windows notifications</b> are read from Windows’ own list to show them, and never saved.</li>
 <li><b>The camera</b> is on only while the mirror is open. Nothing is recorded.</li>

@@ -12,8 +12,8 @@
 
 <p align="center">
   <img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0b0b0b?style=flat-square">
-  <img alt=".NET 10" src="https://img.shields.io/badge/.NET-10-0b0b0b?style=flat-square">
-  <img alt="Version 1.15.3" src="https://img.shields.io/badge/version-1.15.3-0b0b0b?style=flat-square">
+  <img alt="Written in Rust" src="https://img.shields.io/badge/written%20in-Rust-0b0b0b?style=flat-square">
+  <img alt="Version 2.0.0" src="https://img.shields.io/badge/version-2.0.0-0b0b0b?style=flat-square">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-0b0b0b?style=flat-square"></a>
   <img alt="No account, no tracking" src="https://img.shields.io/badge/account-none-0b0b0b?style=flat-square">
 </p>
@@ -61,7 +61,7 @@
   <img src="website/img/controls.png" width="49%" alt="Quick controls for Wi‑Fi, Bluetooth, the microphone, dark mode and more">
 </p>
 
-Every feature, with the details, is in the [app's README](DynamicIsland/README.md).
+Every feature, with the details, is in the [README of version 1](DynamicIsland/README.md). Version 2 does the same, except for two things: it can't hold back Windows' own pop-ups by itself, and it doesn't show pictures of your own on the buttons for the looks.
 
 ## Thirteen looks
 
@@ -81,11 +81,12 @@ There's more to change: a notch or a floating pill, three sizes, seven clock fac
 
 ## Install
 
-Download **[DynamicIslandSetup-1.15.3.exe](https://github.com/DRAGOX7/skerry/releases/download/v1.15.3/DynamicIslandSetup-1.15.3.exe)** from the [latest release](https://github.com/DRAGOX7/skerry/releases/latest) and run it. You can also build one yourself (below).
+Download **[DynamicIslandSetup-2.0.0.exe](https://github.com/DRAGOX7/skerry/releases/download/v2.0.0/DynamicIslandSetup-2.0.0.exe)** from the [latest release](https://github.com/DRAGOX7/skerry/releases/latest) and run it. You can also build one yourself (below).
 
-- Windows 10 version 2004 or later, or Windows 11, 64‑bit. It brings its own .NET, so nothing else is needed.
+- Windows 10 version 2004 or later, or Windows 11, 64‑bit. The download is 1.5 MB and needs nothing else.
 - It installs for you alone, in `%LOCALAPPDATA%\Programs\Dynamic Island`, without asking for an administrator.
-- A newer installer updates it and keeps your notes, to-dos and settings (`%APPDATA%\DynamicIsland`).
+- A newer installer updates it and keeps your notes, to-dos and settings (`%LOCALAPPDATA%\Skerry`).
+- Coming from version 1? Your things move over the first time version 2 starts. Version 1's own file stays as it was, so you can go back by installing [1.15.3](https://github.com/DRAGOX7/skerry/releases/tag/v1.15.3) again.
 - Remove it in **Windows Settings > Apps**.
 - The installer isn't signed, so Windows warns about an unknown publisher.
 
@@ -136,22 +137,18 @@ Prayer times are worked out on your PC. Coding agents talk to the island only on
 
 ## Build from source
 
-You need Windows and the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+You need Windows, [Git for Windows](https://git-scm.com), [Rust](https://rustup.rs) with the target `x86_64-pc-windows-gnullvm`, and the compiler that comes with [Windhawk](https://windhawk.net), which links the program.
 
 ```powershell
 git clone https://github.com/DRAGOX7/skerry.git
 cd skerry
-dotnet publish DynamicIsland -c Release -o publish
-.\publish\DynamicIsland.exe
+rustup target add x86_64-pc-windows-gnullvm
+pwsh setup\build-rust.ps1
 ```
 
-Make the installer (about 65 MB) in `dist\`:
+That makes the installer (1.5 MB) in `dist\`. The version comes from `rust/Cargo.toml`.
 
-```powershell
-pwsh setup\build.ps1
-```
-
-The version comes from `DynamicIsland/DynamicIsland.csproj`. Errors go to `%APPDATA%\DynamicIsland\error.log`.
+Version 1 is still here too. It needs the [.NET 10 SDK](https://dotnet.microsoft.com/download): `pwsh setup\build.ps1` makes its installer.
 
 See the website on your PC:
 
@@ -165,8 +162,9 @@ Then open http://localhost:4178.
 
 | Folder | What it is |
 | --- | --- |
-| [DynamicIsland](DynamicIsland) | The app: C#, WPF, .NET 10 |
-| [setup](setup) | The installer and uninstaller: one C# file and a build script |
+| [rust](rust) | The app: version 2, in Rust |
+| [DynamicIsland](DynamicIsland) | Version 1: C#, WPF, .NET 10 |
+| [setup](setup) | The installer and uninstaller: one C# file, and a build script for each version |
 | [windhawk](windhawk) | The Windhawk version: one C++ file, and the pictures for its page |
 | [website](website) | The site: plain HTML, CSS and JavaScript, nothing to build |
 | [docs](docs) | The logo |
@@ -176,8 +174,7 @@ Then open http://localhost:4178.
 Bug reports and ideas are welcome as issues. Please include:
 
 - what you did, what you expected and what happened;
-- your Windows version, display scaling and number of screens;
-- `%APPDATA%\DynamicIsland\error.log`, if there is one. Look through it first: it can contain file and app names.
+- your version of Skerry (Settings > About), your Windows version, display scaling and number of screens.
 
 For a pull request, keep one change per request, and say how you checked it.
 
