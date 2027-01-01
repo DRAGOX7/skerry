@@ -1,0 +1,76 @@
+Tea 5 min	Tea	300
+5	-	300
+90	-	5400
+5 min	-	300
+1h 20m laundry	laundry	4800
+Eggs 4:30	Eggs	270
+4:30	-	270
+1:02:03	-	3723
+1h20m	-	4800
+1h 30	30	3600
+1.5h	-	5400
+2,5 min tea	tea	150
+7 min workout 20 min	7 min workout	1200
+timer for 10 minutes	-	600
+set a timer for 5 min pizza	pizza	300
+start timer 30s	-	30
+pizza timer 12 min	pizza	720
+half an hour	-	1800
+nap half an hour	nap	1800
+quarter of an hour	-	900
+a quarter of an hour walk	walk	900
+an hour	-	3600
+walk an hour	walk	3600
+an hour and a half	-	5400
+1 hour and a half	-	5400
+2 minutes and a half steep	steep	150
+for 5 min tea	tea	300
+in 10 min call	call	600
+Tea	Tea	-
+tea 5min	tea	300
+tea5min	tea5min	-
+30 s	-	30
+45 sec plank	plank	45
+100 hours	-	360000
+25h	-	90000
+0 min	-	-
+0	-	-
+1000	1000	-
+room 12 5 min	room 12	300
+1 hour, 20 minutes read	read	4800
+1 hour and 20 minutes read	read	4800
+5 minutesx	5 minutesx	-
+الشاي 5 دقائق	الشاي	300
+٥ دقائق	-	300
+ساعة ونصف	-	5400
+نصف ساعة قهوة	قهوة	1800
+ربع ساعة	-	900
+ساعتين	-	7200
+دقيقتين بيض	بيض	120
+بعد 10 دقائق اتصال	اتصال	600
+لمدة ساعة	-	3600
+20 دقيقة و 30 ثانية	-	1230
+Tea: 5 min	Tea	300
+5 min - Tea	Tea	300
+Tea, 5 min.	Tea	300
+4:3	4:3	-
+12:5 x	12:5 x	-
+tea 4:30 now	tea 4:30 now	-
+tea 4:30	tea	270
+  	-	-
+timer	-	-
+Timer 5 min	-	300
+TEA 5 MIN	TEA	300
+1h2m3s	-	3723
+5 m	-	300
+5 mm	5 mm	-
+1 hr 5 mins 6 secs run	run	3906
+0.5 min	-	30
+0.001 s	-	-
+meeting 3 in 5 min	meeting 3	300
+5:00 pasta	pasta	300
+123:45	-	7425
+1234:00	1234:00	-
+min 5	min 5	-
+half an hour and a half	-	1830
+an hour and a half nap	nap	5400
