@@ -44,6 +44,8 @@ pub fn at<'a>(mut b: &'a [u8], path: &[&str]) -> Option<&'a [u8]> {
 }
 
 pub fn items(b: &[u8]) -> Vec<&[u8]> { let mut all = vec![]; if b.first() == Some(&b'[') { walk(b, |_, v| { all.push(v); true }); } all }
+/// Each name in an object, and its value.
+pub fn pairs(b: &[u8]) -> Vec<(String, &[u8])> { let mut all = vec![]; if b.first() == Some(&b'{') { walk(b, |k, v| { if let Some(k) = text(k) { all.push((k, v)); } true }); } all }
 pub fn number(b: &[u8]) -> Option<f64> { std::str::from_utf8(b).ok()?.parse().ok() }
 
 pub fn text(b: &[u8]) -> Option<String> {

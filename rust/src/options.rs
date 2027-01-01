@@ -12,6 +12,7 @@ use crate::text::{Face, Fonts, Side, Style, CLOCKS};
 use crate::timers::{BLUE, FIELD_FILL, FILL1, ORANGE, TYPED};
 use crate::controls::{MOST, TILES};
 use crate::widgets::{self, Widget};
+use crate::moved::Old;
 use crate::skin::{self, Skin};
 use crate::{prayer, zone};
 use std::borrow::Cow;
@@ -57,6 +58,8 @@ pub struct Forms {
     pub last: bool,
     /// Your displays: the name for Windows, what to call it, its size, and whether the island is there.
     pub screens: Vec<(String, String, String, bool)>,
+    /// The settings of the normal island: whether they can be brought over.
+    pub old: Old,
 }
 
 /// One of a list that you put into your order.
@@ -70,7 +73,7 @@ impl Row {
     fn place(self, p: &Page) -> Option<(usize, usize)> { match self { Row::Widget(w) => { let s = &p.board.shown; s.iter().position(|x| *x == w).map(|i| (i, s.len())) } Row::Tile(t) => { let s = &p.controls.tiles; s.iter().position(|x| *x == t).map(|i| (i, s.len())) } Row::Tab(t) => { let s = &p.tabs.0; s.iter().position(|x| *x == t).map(|i| (i, s.len())) } } }
     fn to(self, p: &mut Page, from: usize, to: usize) { match self { Row::Widget(_) => { let w = p.board.shown.remove(from); p.board.shown.insert(to, w); } Row::Tile(_) => { let t = p.controls.tiles.remove(from); p.controls.tiles.insert(to, t); } Row::Tab(_) => { let t = p.tabs.0.remove(from); p.tabs.0.insert(to, t); } } }
 }
-impl Default for Forms { fn default() -> Self { Self { fields: std::array::from_fn(|i| Field::sized(if i < 2 { 100 } else { 2000 }, false)), problem: None, methods: false, grip: None, full: false, last: false, screens: vec![] } } }
+impl Default for Forms { fn default() -> Self { Self { fields: std::array::from_fn(|i| Field::sized(if i < 2 { 100 } else { 2000 }, false)), problem: None, methods: false, grip: None, full: false, last: false, screens: vec![], old: Old::None } } }
 
 type Words = Cow<'static, str>;
 type Options = &'static [(&'static str, i64)];
@@ -109,7 +112,17 @@ fn pieces(p: &Page) -> Vec<Piece> {
             Card(vec![row("Over your windows", "Point at the top edge of the screen to open it", Choice(Item::Over, &[("Thin line", 0), ("See-through", 1), ("Stay", 2)])), row("Keep windows below the island", "Maximized windows start under it", Switch(Item::Reserve)), row("Hide in full-screen apps", "", Switch(Item::Fullscreen)), row("Leave it out of screen sharing", "You still see it. Recordings and screenshots don't.", Switch(Item::Capture))]),
             Title("Quick search"),
             Card(vec![row("Quick search", "", Keys(1, "\u{E721}")), row("Find files", "By name, in your own folders. The list is never saved.", Switch(Item::SearchFiles)), row("Find what you copied", "", Switch(Item::SearchCopied)), row("Offer to search the web", "Opens Google when you pick that line", Switch(Item::SearchWeb))]),
-        ]; if p.forms.screens.len() > 1 { v.push(Title("Display")); v.push(Card(p.forms.screens.iter().enumerate().map(|(i, s)| row(s.1.clone(), s.2.clone(), Tick(i, s.3))).collect())); } v }
+        ]; if p.forms.screens.len() > 1 { v.push(Title("Display")); v.push(Card(p.forms.screens.iter().enumerate().map(|(i, s)| row(s.1.clone(), s.2.clone(), Tick(i, s.3))).collect())); }
+            const BRING: &str = "Bring over your earlier settings";
+            let old = match p.forms.old {
+                Old::None => None,
+                Old::There => Some(row(BRING, "From version 1: notes, to-dos, timers and links too.", Pill(Spot::Bring, "Bring over"))),
+                Old::Sure => Some(row(BRING, "This replaces what you have here. A copy of that is kept.", Pill(Spot::Bring, "Yes, replace"))),
+                Old::Failed => Some(row(BRING, "That did not work. Nothing was changed.", Pill(Spot::Bring, "Try again"))),
+                Old::Done => Some(row(BRING, "Everything is here now.", Says("Done"))),
+            };
+            if let Some(r) = old { v.push(Title("Version 1")); v.push(Card(vec![r])); }
+            v }
         Section::Look => vec![
             Card(vec![
                 Line::Looks(p.skin()),
@@ -317,7 +330,7 @@ fn pieces(p: &Page) -> Vec<Piece> {
         Section::About => {
             let on = |v: bool| Says(if v { "On" } else { "Off" });
             vec![
-                Card(vec![row("Skerry", concat!("Test version ", env!("CARGO_PKG_VERSION")), Quit)]),
+                Card(vec![row("Skerry", concat!("Version ", env!("CARGO_PKG_VERSION")), Quit)]),
                 Title("What leaves this PC"),
                 Card(vec![
                     row("Weather", if b.city.is_some() { "Your city's position, to Open-Meteo" } else { "Your position to about 1 km, to Open-Meteo" }, on(set.on(Item::Weather) && b.shown.contains(&Widget::Weather))),

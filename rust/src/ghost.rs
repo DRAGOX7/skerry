@@ -137,6 +137,7 @@ impl Island {
 
     /// For the settings: what to call each display, its size, and whether the island is there.
     pub fn list_screens(&mut self) {
+        self.look_for_old();
         let all = if self.aside.is_none() { screens() } else {
             self.read("screens.txt").unwrap_or_default().lines().filter_map(|l| { let t: Vec<_> = l.split('\t').collect(); let n = |i: usize| t.get(i)?.parse::<i32>().ok(); Some(Screen { id: t[0].into(), at: RECT { right: n(1)?, bottom: n(2)?, ..Default::default() }, main: n(3)? != 0, scale: 1.0 }) }).collect()
         };

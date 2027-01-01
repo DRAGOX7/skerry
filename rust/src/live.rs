@@ -108,7 +108,7 @@ impl Island {
         let m = set.get(Item::Method);
         Some(prayer::Way { lat: p.lat, lon: p.lon, method: if m < 0 { prayer::for_country(&p.country) } else { m as usize }, hanafi: set.on(Item::Hanafi), adjust: settings::ADJUST.map(|a| set.get(a)) })
     }
-    fn time(&mut self) {
+    pub fn time(&mut self) {
         let way = self.way();
         let b = &mut self.page.board;
         (b.now, b.utc) = (when::local() as i64, when::utc() as i64 + zone::UNIX);
@@ -175,7 +175,7 @@ impl Island {
         self.live.net.sky(self.page.board.city.clone(), self.page.set.on(Item::Fahrenheit));
     }
     /// The place or the unit is another one now.
-    fn other_sky(&mut self) { (self.live.sky, self.page.board.sky) = (None, None); self.want_sky(); }
+    pub fn other_sky(&mut self) { (self.live.sky, self.page.board.sky) = (None, None); self.want_sky(); }
 
     pub fn take_used(&mut self) -> Result<()> { self.page.board.used = self.live.usage.used(); self.widgets_again() }
     fn widgets_again(&mut self) -> Result<()> { let part = self.page.board.part(); self.again(Tab::Widgets, part) }

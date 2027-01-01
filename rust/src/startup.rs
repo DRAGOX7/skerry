@@ -4,7 +4,7 @@ use windows::core::{w, HSTRING, PCWSTR};
 use windows::Win32::Foundation::ERROR_SUCCESS;
 use windows::Win32::System::Registry::*;
 
-const NAME: PCWSTR = w!("SkerryRust");
+const NAME: PCWSTR = w!("DynamicIsland");
 pub const WINDOWS: &str = r"Software\Microsoft\Windows\CurrentVersion";
 
 /// `root`: where the list lies. Tests have one of their own, so that they never touch what really starts.

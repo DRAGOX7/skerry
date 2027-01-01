@@ -326,6 +326,7 @@ impl Island {
     pub fn act_on_keys(&mut self, spot: Spot) -> bool {
         match spot {
             Spot::Display(i) => self.use_screen(i),
+            Spot::Bring => self.bring_over(),
             Spot::Unfold(right) => self.page.keys.unfolds[right as usize] ^= true,
             Spot::Clicks(right, n) => { self.choose(if right { Item::RightClick } else { Item::MiddleClick }, n as i64); self.page.keys.unfolds[right as usize] = false; }
             Spot::ShowsTab(t) => {

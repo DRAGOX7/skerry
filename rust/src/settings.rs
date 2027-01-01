@@ -83,6 +83,8 @@ const ALL: [(Item, &str, i64, i64, i64); 70] = [
     (Item::Beside, "beside-song", 0, 0, 2), // bars, a spectrum, a wave
 ];
 
+pub fn all() -> impl Iterator<Item = self::Item> { ALL.iter().map(|a| a.0) }
+
 pub struct Settings([i64; ALL.len()]);
 
 impl Default for Settings { fn default() -> Self { Self(ALL.map(|a| a.2)) } }

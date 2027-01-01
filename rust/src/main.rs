@@ -1,5 +1,5 @@
 //! Skerry in Rust: the closed island, all its pages and the settings, in the Black look.
-//! It stands beside the C# island (../DynamicIsland) until it can do the same.
+//! Version 2 of the island; version 1 is the C# one (../DynamicIsland), which its installer replaces.
 //!
 //! For tests: SKERRY_LEFT moves it aside (points), lets clicks through and keeps it silent; changes no volume, output or brightness (the sound page pretends; SKERRY_MIXER=quiet: no app plays); SKERRY_DATA keeps everything in this folder; SKERRY_TAB=tray, notes, timer, sound, widgets, controls, agents, translate, messages or settings opens on that page; it never looks at the clipboard, opens nothing and turns no switch, but writes to done.log there what it would have done, and takes what is dragged and copied from drag.txt (message WM_APP + 8);
 //! SKERRY_RUN names a place in the registry to use instead of the real list of what starts with Windows; SKERRY_FULL a file: while it exists, something is full screen; SKERRY_SONG=1 (or a picture for its cover) a made-up
@@ -50,6 +50,7 @@ mod json;
 mod media;
 mod messages;
 mod mixer;
+mod moved;
 mod near;
 mod notes;
 mod online;
@@ -72,6 +73,7 @@ mod senses;
 mod settings;
 mod share;
 mod sound;
+mod signals;
 mod skin;
 mod sky;
 mod spring;
@@ -123,7 +125,6 @@ use windows::Win32::System::DataExchange::{AddClipboardFormatListener, GetClipbo
 use windows::Win32::System::Ole::OleInitialize;
 use windows::Win32::System::Power::{SetThreadExecutionState, ES_CONTINUOUS, ES_DISPLAY_REQUIRED, ES_SYSTEM_REQUIRED};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
-use windows::Win32::System::Threading::CreateMutexW;
 use windows::Win32::UI::Controls::WM_MOUSELEAVE;
 use windows::Win32::UI::HiDpi::*;
 use windows::Win32::UI::Input::KeyboardAndMouse::*;
@@ -1423,11 +1424,10 @@ extern "system" fn events(window: HWND, message: u32, w: WPARAM, l: LPARAM) -> L
 fn main() -> Result<()> {
     let env = |n: &str| std::env::var(n).ok();
     let aside: Option<f64> = env("SKERRY_LEFT").and_then(|v| v.parse().ok());
+    if std::env::args().nth(1).as_deref() == Some("--disconnect-all") { std::process::exit(!signals::disconnect(if aside.is_some() { env("SKERRY_DATA").map(PathBuf::from) } else { None }) as i32); }
+    let signal = signals::base(aside.is_some());
+    if let Some(b) = &signal { if !signals::alone(b)? { return Ok(()); } }
     unsafe {
-        if aside.is_none() {
-            let _one = CreateMutexW(None, true, w!("SkerryRust.One"))?;
-            if GetLastError() == ERROR_ALREADY_EXISTS { return Ok(()); }
-        }
         let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         OleInitialize(None)?;
         let me = GetModuleHandleW(None)?;
@@ -1440,7 +1440,7 @@ fn main() -> Result<()> {
         let tab = env("SKERRY_TAB");
         let thread = windows::Win32::System::Threading::GetCurrentThreadId();
         // a test copy keeps nothing unless it is given a place
-        let kept_in = env("SKERRY_DATA").or_else(|| if aside.is_some() { None } else { env("LOCALAPPDATA").map(|d| d + "\\Skerry Rust") }).map(PathBuf::from);
+        let kept_in = env("SKERRY_DATA").or_else(|| if aside.is_some() { None } else { env("LOCALAPPDATA").map(|d| signals::folder(d.into()).to_string_lossy().into_owned()) }).map(PathBuf::from);
         let mut island = Island {
             window, canvas: Canvas::new(GetDpiForWindow(window) as f64 / 96.0, Room::CLOSED, false, None)?, aside, stays_open: env("SKERRY_OPEN").is_some(), open: false,
             width: Spring::new(184.0, 0.05), height: Spring::new(30.0, 0.05), round: Spring::new(14.0, 0.05), ear: Spring::new(7.0, 0.05),
@@ -1456,6 +1456,7 @@ fn main() -> Result<()> {
             senses: senses::Senses::new(aside.is_some().then(|| env("SKERRY_DATA").map(PathBuf::from))),
             singer: Default::default(), hold: Default::default(), hang: [Spring::new(0.0, 0.002), Spring::new(0.0, 0.04), Spring::new(60.0, 0.05)], wardrobe: Default::default(), glass: Default::default(), ink: Default::default(), life: Default::default(), ghost: ghost::Ghost::new(env("SKERRY_BELOW").is_some()), screen: None, top: Spring::new(0.0, 0.05), line: Fader::new(false), things: Default::default(), busy: Busy::new(aside.is_some().then(|| env("SKERRY_DATA").map(PathBuf::from).unwrap_or_default().join("home")), env("SKERRY_PORT").and_then(|p| p.parse().ok()).or(aside.is_none().then_some(agents::PORT))),
         };
+        moved::first(moved::place(island.aside.is_some()).as_ref(), island.kept_in.as_ref());
         let only = env("SKERRY_PLAYER");
         let log = only.is_some();
         let shot = env("SKERRY_SHOT");
@@ -1497,6 +1498,7 @@ fn main() -> Result<()> {
         if !island.asks() { for s in [&mut island.width, &mut island.height, &mut island.round] { s.value = s.target; } }
         island.whole()?;
         let _ = ShowWindow(window, SW_SHOWNOACTIVATE);
+        if let Some(b) = &signal { signals::listen(b, thread); }
         if island.stays_open { island.set_open(true)?; if tab.as_deref() == Some("settings") { island.show_tab(Tab::Settings); } }
         let full = env("SKERRY_FULL").map(PathBuf::from);
 
@@ -1513,6 +1515,7 @@ fn main() -> Result<()> {
                         if island.set_song(song) && !island.moving() { island.whole()?; }
                         beating = true;
                     },
+                    signals::ASKED if m.hwnd.is_invalid() => if m.wParam.0 == 1 { PostQuitMessage(0); } else if !island.open { island.open_by_key()?; },
                     MIX if m.hwnd.is_invalid() => island.take_mix()?,
                     STATES if m.hwnd.is_invalid() => island.take_states()?,
                     FOUND if m.hwnd.is_invalid() => island.take_found()?,

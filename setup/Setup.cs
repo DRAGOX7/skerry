@@ -1,6 +1,6 @@
 // The installer, and without the island packed inside it, the uninstaller.
 // Built with the C# 5 compiler and the .NET Framework 4.8 that are part of every Windows 10 and 11, so it runs anywhere
-// without anything being installed first. The island brings its own, newer .NET.
+// without anything being installed first. Version 1 of the island brings its own, newer .NET; version 2 needs none.
 //
 //   DynamicIslandSetup.exe            asks, then installs or updates
 //   DynamicIslandSetup.exe /quiet     the same without a window    /startup or /nostartup   start with Windows or not
@@ -45,6 +45,8 @@ static class Place
     public static readonly string App = Path.Combine(Programs, "Dynamic Island");
     public static readonly string Exe = Path.Combine(App, "DynamicIsland.exe");
     public static readonly string Data = Path.Combine(Known(Environment.SpecialFolder.ApplicationData, "Roaming"), "DynamicIsland");
+    /// <summary>Since version 2 its things are here. The one above is from version 1, and stays for whoever goes back.</summary>
+    public static readonly string NewData = Path.Combine(Known(Environment.SpecialFolder.LocalApplicationData, "Local"), "Skerry");
     public static readonly string Shortcut = Path.Combine(Known(Environment.SpecialFolder.Programs, "Start"), "Dynamic Island.lnk");
     static readonly string Root = Testing ? @"Software\DynamicIslandSetupTest\" : @"Software\Microsoft\Windows\CurrentVersion\";
     public static readonly string Run = Root + "Run", Approved = Root + @"Explorer\StartupApproved\Run", Entry = Root + @"Uninstall\DynamicIsland";
@@ -176,7 +178,7 @@ static class Work
         using (var k = Registry.CurrentUser.OpenSubKey(Place.Run, true)) if (k != null) k.DeleteValue(Name, false);
         using (var a = Registry.CurrentUser.OpenSubKey(Place.Approved, true)) if (a != null) a.DeleteValue(Name, false);
         Registry.CurrentUser.DeleteSubKeyTree(Place.Entry, false);
-        if (data) try { Remove(Place.Data); } catch (Exception ex) { throw new Trouble("It is removed, but some of its notes and settings are in use and are still there.", ex); }
+        if (data) try { Remove(Place.Data); Remove(Place.NewData); } catch (Exception ex) { throw new Trouble("It is removed, but some of its notes and settings are in use and are still there.", ex); }
     }
 
     /// <summary>A program can't delete itself, so a copy outside the folder does the work.</summary>
@@ -274,7 +276,7 @@ class Card : Window
         if (install)
         {
             _title.Text = was == null ? "Install Dynamic Island" : was == Work.Version ? "Install it again" : "Update to " + Work.Version;
-            _text.Text = was == null ? "Music, files, timers and more at the top of your screen. It's only for you on this PC, and needs no administrator." : "Your notes, to-dos and settings stay as they are.";
+            _text.Text = was == null ? "Music, files, timers and more at the top of your screen. It's only for you on this PC, and needs no administrator." : was.StartsWith("1.") && !Work.Version.StartsWith("1.") ? "Your notes, to-dos and settings come along. You can go back by installing version " + was + " again." : "Your notes, to-dos and settings stay as they are.";
             _check.Content = "Start with Windows"; _check.IsChecked = Work.StartsWithWindows ?? true; _go.Content = was == null || was == Work.Version ? "Install" : "Update";
         }
         else

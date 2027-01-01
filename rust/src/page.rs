@@ -8,7 +8,9 @@ use crate::translate::{self, Words};
 use crate::asks;
 use crate::colour::{readable, Rgb, WHITE};
 use crate::clocks::{Clocks, Kind, Notice};
-use crate::draw::{Box, Canvas, Look, BARS, WIDEST};
+#[cfg(test)]
+use crate::draw::WIDEST;
+use crate::draw::{Box, Canvas, Look, BARS};
 use crate::field::Field;
 use crate::media::{Order, Song};
 use crate::messages::{self, Inbox, Shown};
@@ -113,7 +115,7 @@ pub enum Spot { Tab(Tab), Previous, Play, Next, Track, Kind(Kind), Field, Add, L
     File(usize), FileMore(usize), FileCross(usize), EmptyShelf, FileBack, OpenFile, ShowFile, Share, ToPhone, Target(usize), Phone, PhoneEnd, PhoneNew, PhoneWall, Search, Sort(Sort), Clip(usize), ForgetClips,
     Tile(usize), Short(usize), ShortCross(usize), AddShort, Link, Browse, SaveShort, LeaveShort,
     /// The widgets page, and moving them around on it.
-    Sky, Mirror, Larger, Join, DueTick(usize), DueOpen(usize), To(Section), Arrange, Earlier, Further, Take(Widget), Lend(Widget), Off(Widget), Undo, Keep,
+    Sky, Mirror, Larger, Join, Bring, DueTick(usize), DueOpen(usize), To(Section), Arrange, Earlier, Further, Take(Widget), Lend(Widget), Off(Widget), Undo, Keep,
     /// The list of notifications, a new one, and the short notices.
     Read(usize), RowCode(usize), RowMute(usize), RowCross(usize), ClearAll, OpenPop, PopCode, PopCross, WordJoin, WordDone, WordOpen, WordShow, WordCross, WordInto, WordFolder, WordShelf,
     /// What sits beside the music.
@@ -143,7 +145,7 @@ impl Spot {
             Spot::To(Section::Prayer | Section::Notify) => 1.0,
             Spot::Chip(_) | Spot::Focus(_) | Spot::Reset | Spot::Start | Spot::Quit | Spot::Clear | Spot::Quick(_) | Spot::Forget | Spot::Set | Spot::Later | Spot::OpenFile | Spot::ShowFile | Spot::Browse | Spot::SaveShort
             | Spot::Share | Spot::ToPhone | Spot::Target(_) | Spot::PhoneEnd | Spot::PhoneNew | Spot::PhoneWall | Spot::SidePick(_) | Spot::SideDone | Spot::SideCancel
-            | Spot::Join | Spot::To(_) | Spot::Lend(_) | Spot::Undo | Spot::Keep | Spot::ClearAll | Spot::PopCode | Spot::Fill(_) | Spot::Windows(_) | Spot::NoCity | Spot::NoPrayer | Spot::Locate | Spot::Leave(_) | Spot::Methods | Spot::Method(_) | Spot::Unfold(_) | Spot::Clicks(..) => 0.93,
+            | Spot::Join | Spot::Bring | Spot::To(_) | Spot::Lend(_) | Spot::Undo | Spot::Keep | Spot::ClearAll | Spot::PopCode | Spot::Fill(_) | Spot::Windows(_) | Spot::NoCity | Spot::NoPrayer | Spot::Locate | Spot::Leave(_) | Spot::Methods | Spot::Method(_) | Spot::Unfold(_) | Spot::Clicks(..) => 0.93,
             _ => 0.86,
         }
     }
