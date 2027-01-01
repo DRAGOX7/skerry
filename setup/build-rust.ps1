@@ -34,6 +34,14 @@ try {
     & "$fx\csc.exe" @flags "/out:$files\Uninstall.exe" "$PSScriptRoot\Setup.cs" $about
     if ($LASTEXITCODE) { throw 'The uninstaller did not build' }
 
+    # Nothing that goes out may name the folders of whoever builds it
+    foreach ($f in Get-ChildItem $files -Recurse -File) {
+        $b = [IO.File]::ReadAllBytes($f.FullName)
+        foreach ($e in [Text.Encoding]::UTF8, [Text.Encoding]::Unicode) {
+            if ([Text.Encoding]::Latin1.GetString($b).Contains([Text.Encoding]::Latin1.GetString($e.GetBytes("\$env:USERNAME\")), 'OrdinalIgnoreCase')) { throw "$($f.Name) holds your user name" }
+        }
+    }
+
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     [IO.Compression.ZipFile]::CreateFromDirectory($files, "$work\island.zip", [IO.Compression.CompressionLevel]::SmallestSize, $false)
     (Get-FileHash "$work\island.zip" -Algorithm SHA256).Hash | Set-Content "$work\island.sha256"

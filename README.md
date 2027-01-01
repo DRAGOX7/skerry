@@ -13,7 +13,7 @@
 <p align="center">
   <img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0b0b0b?style=flat-square">
   <img alt="Written in Rust" src="https://img.shields.io/badge/written%20in-Rust-0b0b0b?style=flat-square">
-  <img alt="Version 2.0.0" src="https://img.shields.io/badge/version-2.0.0-0b0b0b?style=flat-square">
+  <img alt="Version 2.0.2" src="https://img.shields.io/badge/version-2.0.2-0b0b0b?style=flat-square">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-0b0b0b?style=flat-square"></a>
   <img alt="No account, no tracking" src="https://img.shields.io/badge/account-none-0b0b0b?style=flat-square">
 </p>
@@ -61,7 +61,7 @@
   <img src="website/img/controls.png" width="49%" alt="Quick controls for Wi‑Fi, Bluetooth, the microphone, dark mode and more">
 </p>
 
-Every feature, with the details, is in the [README of version 1](DynamicIsland/README.md). Version 2 does the same, except for two things: it can't hold back Windows' own pop-ups by itself, and it doesn't show pictures of your own on the buttons for the looks.
+Every feature, with the details, is in the [README of version 1](DynamicIsland/README.md). Version 2 does the same.
 
 ## Thirteen looks
 
@@ -81,7 +81,7 @@ There's more to change: a notch or a floating pill, three sizes, seven clock fac
 
 ## Install
 
-Download **[DynamicIslandSetup-2.0.0.exe](https://github.com/DRAGOX7/skerry/releases/download/v2.0.0/DynamicIslandSetup-2.0.0.exe)** from the [latest release](https://github.com/DRAGOX7/skerry/releases/latest) and run it. You can also build one yourself (below).
+Download **[DynamicIslandSetup-2.0.2.exe](https://github.com/DRAGOX7/skerry/releases/download/v2.0.2/DynamicIslandSetup-2.0.2.exe)** from the [latest release](https://github.com/DRAGOX7/skerry/releases/latest) and run it. You can also build one yourself (below).
 
 - Windows 10 version 2004 or later, or Windows 11, 64‑bit. The download is 1.5 MB and needs nothing else.
 - It installs for you alone, in `%LOCALAPPDATA%\Programs\Dynamic Island`, without asking for an administrator.

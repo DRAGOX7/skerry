@@ -575,12 +575,13 @@ impl Canvas {
     }
 
     /// The round button of a look.
-    pub fn look_sign(&self, s: Skin, at: Box, on: bool, over: bool) {
+    pub fn look_sign(&self, s: Skin, own: &[u8], at: Box, on: bool, over: bool) {
         if on || over { self.frame_out(if on { self.skin.tone([1.0; 3], 1.0, true, false).0 } else { [0.431, 0.431, 0.451] }, 1.9, Box::new(at.x + 0.95, at.y + 0.95, at.w - 1.9, at.h - 1.9), at.w / 2.0 - 0.95); }
         let (k, i) = ((at.w - 7.6) / 36.0, s.sign());
         let b = Box::new(at.x + 3.8, at.y + 3.8, 36.0 * k, 36.0 * k);
         self.plain(rgb(i.circle), 1.0, b, b.w / 2.0);
         self.frame_out(rgb(0x4A4A4E), k, Box::new(b.x + k / 2.0, b.y + k / 2.0, b.w - k, b.h - k), b.w / 2.0 - k / 2.0);
+        if !own.is_empty() { return self.stamp(own, (own.len() as f64 / 4.0).sqrt().round() as u32, b); }
         if i.drawing.is_empty() { return; }
         if let Ok(g) = self.drawing(i.drawing, (b.x, b.y), k) { if i.filled { self.flood(&g, rgb(i.ink), 1.0); } else { self.trace(&g, rgb(i.ink), 1.0, 1.1 * k, true); } }
     }

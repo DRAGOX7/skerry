@@ -45,6 +45,8 @@ pub enum Blank { City, Prayer, Calendar, Moodle }
 
 /// What is typed on these pages, and what unfolds or moves there.
 pub struct Forms {
+    /// Pictures of your own for the look buttons, ready to draw; empty where the drawn one does.
+    pub signs: [Vec<u8>; 13],
     pub fields: [Field; 4],
     /// What went wrong with one of them.
     pub problem: Option<(Blank, &'static str)>,
@@ -73,7 +75,7 @@ impl Row {
     fn place(self, p: &Page) -> Option<(usize, usize)> { match self { Row::Widget(w) => { let s = &p.board.shown; s.iter().position(|x| *x == w).map(|i| (i, s.len())) } Row::Tile(t) => { let s = &p.controls.tiles; s.iter().position(|x| *x == t).map(|i| (i, s.len())) } Row::Tab(t) => { let s = &p.tabs.0; s.iter().position(|x| *x == t).map(|i| (i, s.len())) } } }
     fn to(self, p: &mut Page, from: usize, to: usize) { match self { Row::Widget(_) => { let w = p.board.shown.remove(from); p.board.shown.insert(to, w); } Row::Tile(_) => { let t = p.controls.tiles.remove(from); p.controls.tiles.insert(to, t); } Row::Tab(_) => { let t = p.tabs.0.remove(from); p.tabs.0.insert(to, t); } } }
 }
-impl Default for Forms { fn default() -> Self { Self { fields: std::array::from_fn(|i| Field::sized(if i < 2 { 100 } else { 2000 }, false)), problem: None, methods: false, grip: None, full: false, last: false, screens: vec![], old: Old::None } } }
+impl Default for Forms { fn default() -> Self { Self { signs: Default::default(), fields: std::array::from_fn(|i| Field::sized(if i < 2 { 100 } else { 2000 }, false)), problem: None, methods: false, grip: None, full: false, last: false, screens: vec![], old: Old::None } } }
 
 type Words = Cow<'static, str>;
 type Options = &'static [(&'static str, i64)];
@@ -183,6 +185,7 @@ fn pieces(p: &Page) -> Vec<Piece> {
                 Card(all),
                 Title("When one comes in"),
                 Card(vec![
+                    row("Only on the island", "Keeps Windows' Do not disturb on while the island runs", Switch(Item::NotifyOnly)),
                     row("Show", "", Choice(Item::NotifyShows, &[("Everything", 0), ("Who it's from", 1), ("Only the app", 2)])),
                     row("For", "It stays while you point at it", Choice(Item::NotifySecs, &[("4 s", 4), ("6 s", 6), ("10 s", 10)])),
                     row("Keep a bubble for missed ones", "Until you open the list, or read them in the app", Switch(Item::Bubble)),
@@ -191,6 +194,7 @@ fn pieces(p: &Page) -> Vec<Piece> {
                 Card(vec![row("Hide the text in calls", "While an app uses your camera or microphone", Switch(Item::CallPrivate)), row("Wait during a focus round", "They go to the bubble and the list", Switch(Item::FocusQuiet))]),
                 Title("Apps"),
                 Card(apps),
+                Note("With “Only on the island”, calls from your apps show here as well: click one to open the app and answer. Alarms still pop up. Windows' notification sounds are quiet.".into()),
             ]
         }
         Section::Tabs => {
@@ -594,7 +598,7 @@ fn line(c: &Canvas, f: &Fonts, p: &Page, l: &Line, y: f64, high: f64) {
         Line::Looks(s) => {
             write("Look", NAME, WHITE, Box::new(12.0, 9.2, 200.0, 16.8));
             f.lines(c, &format!("{}: {}", s.sign().name, s.sign().detail), DETAIL, GREY, at(Box::new(12.0, 25.6, 428.0, 0.0)), 14.8, 3);
-            for (n, (spot, b)) in all.iter().enumerate() { c.look_sign(Skin::ALL[n], at(*b), n == *s as usize, p.over == Some(*spot)); }
+            for (n, (spot, b)) in all.iter().enumerate() { c.look_sign(Skin::ALL[n], &p.forms.signs[n], at(*b), n == *s as usize, p.over == Some(*spot)); }
             return;
         }
         Line::Faces(style, ink) => {

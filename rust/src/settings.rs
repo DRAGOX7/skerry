@@ -3,7 +3,7 @@
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Item { Startup, Hover, Opens, Closes, Fullscreen, Capture, Size, Idle, Motion, Spires, Pulse, Colour, Glow, Chime, Later,
     Weather, Fahrenheit, Meeting, DueFirst, DueLast, PrayBefore, PrayNow, PraySound, Hanafi, Method, Adjust0, Adjust1, Adjust2, Adjust3, Adjust4,
-    Notify, NotifyShows, NotifySecs, Bubble, CallPrivate, FocusQuiet,
+    Notify, NotifyOnly, NotifyShows, NotifySecs, Bubble, CallPrivate, FocusQuiet,
     Hud, InFront, Two, Target, PrompterSize, PrompterSpeed, Side,
     Track, Charger, LowAt, Devices, Language, Caps, Online, Loads, Jobs, Privacy, Break,
     Lyrics, Sings, ClockFont, ClockWeight, ClockColour,
@@ -12,7 +12,7 @@ pub enum Item { Startup, Hover, Opens, Closes, Fullscreen, Capture, Size, Idle, 
 pub const ADJUST: [Item; 5] = [Item::Adjust0, Item::Adjust1, Item::Adjust2, Item::Adjust3, Item::Adjust4];
 
 /// Its name in the file, what it is until you change it, the lowest and the highest.
-const ALL: [(Item, &str, i64, i64, i64); 70] = [
+const ALL: [(Item, &str, i64, i64, i64); 71] = [
     (Item::Startup, "", 0, 0, 1), // Windows keeps this one
     (Item::Hover, "hover", 1, 0, 1),
     (Item::Opens, "opens", 130, 0, 2000),
@@ -44,6 +44,7 @@ const ALL: [(Item, &str, i64, i64, i64); 70] = [
     (Item::Adjust3, "maghrib", 0, -60, 60),
     (Item::Adjust4, "isha", 0, -60, 60),
     (Item::Notify, "notify", 1, 0, 1),
+    (Item::NotifyOnly, "notify-only", 0, 0, 1),
     (Item::NotifyShows, "notify-shows", 0, 0, 2), // everything, who it is from, only the app
     (Item::NotifySecs, "notify-seconds", 6, 2, 60),
     (Item::Bubble, "bubble", 1, 0, 1),

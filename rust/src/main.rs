@@ -64,6 +64,7 @@ mod prayer;
 mod prompter;
 mod pulse;
 mod qr;
+mod quiet;
 mod read;
 mod reader;
 mod repeat;
@@ -1409,6 +1410,8 @@ extern "system" fn events(window: HWND, message: u32, w: WPARAM, l: LPARAM) -> L
         // the screen or its scale changed: handled in the loop, which owns the island
         ghost::BAR => unsafe { if w.0 == 1 { let _ = PostMessageW(None, ghost::BAR, WPARAM(0), LPARAM(0)); } },
         WM_DISPLAYCHANGE | WM_DPICHANGED => unsafe { let _ = PostMessageW(None, WM_DISPLAYCHANGE, WPARAM(0), LPARAM(0)); },
+        // you sign out or shut down: this may be the last that runs
+        WM_ENDSESSION if w.0 != 0 => if let Some(q) = quiet::LEAVING.get() { q.apply(false); },
         // another desktop picture, or transparency effects on or off
         WM_SETTINGCHANGE => unsafe { let _ = PostMessageW(None, WM_SETTINGCHANGE, WPARAM(0), LPARAM(0)); },
         // the charger, or the battery's level
@@ -1424,7 +1427,12 @@ extern "system" fn events(window: HWND, message: u32, w: WPARAM, l: LPARAM) -> L
 fn main() -> Result<()> {
     let env = |n: &str| std::env::var(n).ok();
     let aside: Option<f64> = env("SKERRY_LEFT").and_then(|v| v.parse().ok());
-    if std::env::args().nth(1).as_deref() == Some("--disconnect-all") { std::process::exit(!signals::disconnect(if aside.is_some() { env("SKERRY_DATA").map(PathBuf::from) } else { None }) as i32); }
+    if std::env::args().nth(1).as_deref() == Some("--disconnect-all") {
+        let pretend = aside.is_some().then(|| env("SKERRY_DATA").map(PathBuf::from));
+        let kept = if let Some(d) = &pretend { d.clone() } else { env("LOCALAPPDATA").map(|d| signals::folder(d.into())) };
+        quiet::Quiet { pretend: pretend.clone(), kept }.apply(false); // pop-ups come back with nobody else here to show them
+        std::process::exit(!signals::disconnect(pretend.flatten()) as i32);
+    }
     let signal = signals::base(aside.is_some());
     if let Some(b) = &signal { if !signals::alone(b)? { return Ok(()); } }
     unsafe {
@@ -1457,6 +1465,8 @@ fn main() -> Result<()> {
             singer: Default::default(), hold: Default::default(), hang: [Spring::new(0.0, 0.002), Spring::new(0.0, 0.04), Spring::new(60.0, 0.05)], wardrobe: Default::default(), glass: Default::default(), ink: Default::default(), life: Default::default(), ghost: ghost::Ghost::new(env("SKERRY_BELOW").is_some()), screen: None, top: Spring::new(0.0, 0.05), line: Fader::new(false), things: Default::default(), busy: Busy::new(aside.is_some().then(|| env("SKERRY_DATA").map(PathBuf::from).unwrap_or_default().join("home")), env("SKERRY_PORT").and_then(|p| p.parse().ok()).or(aside.is_none().then_some(agents::PORT))),
         };
         moved::first(moved::place(island.aside.is_some()).as_ref(), island.kept_in.as_ref());
+        moved::only_here(moved::place(island.aside.is_some()).as_ref(), island.kept_in.as_ref());
+        moved::pictures(moved::place(island.aside.is_some()).as_ref(), island.kept_in.as_ref());
         let only = env("SKERRY_PLAYER");
         let log = only.is_some();
         let shot = env("SKERRY_SHOT");
@@ -1478,6 +1488,7 @@ fn main() -> Result<()> {
         if let Some(t) = kept(&island, "shelf.txt") { island.page.tray.add(t.lines().filter(|l| !l.is_empty()).map(String::from).collect()); island.jobs.check(island.page.tray.files.clone()); }
         if let Some(t) = kept(&island, "shortcuts.txt") { island.page.controls.load(&t); }
         if let Some(t) = kept(&island, "tiles.txt") { island.page.controls.load_tiles(&t); }
+        let _ = quiet::LEAVING.set(quiet::Quiet { pretend: aside.is_some().then(|| island.kept_in.clone()), kept: island.kept_in.clone() });
         island.load_live();
         island.load_busy();
         island.load_keys();
@@ -1508,7 +1519,7 @@ fn main() -> Result<()> {
             let mut typed = false;
             while PeekMessageW(&mut m, None, 0, 0, PM_REMOVE).as_bool() {
                 match m.message {
-                    WM_QUIT => { island.save_note(); island.leave_bar(); return Ok(()); }
+                    WM_QUIT => { island.save_note(); island.hush(false); island.leave_bar(); return Ok(()); }
                     SONG if m.hwnd.is_invalid() => if let Some(media) = &island.media {
                         let song = media.song.lock().unwrap().clone();
                         if log { use std::io::Write; let _ = writeln!(std::io::stdout(), "there {} playing {} title {} letters, cover {} bytes, {:.1} of {:.1} s", song.there, song.playing, song.title.chars().count(), song.cover.as_ref().map_or(0, |c| c.len()), song.now(), song.length); }

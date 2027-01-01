@@ -3,6 +3,7 @@
 
 use crate::json;
 use crate::settings::{Item, Settings, ADJUST};
+use crate::skin::Skin;
 use crate::{clocks::Clocks, options, todos::Todos, when, Island};
 use std::path::{Path, PathBuf};
 
@@ -87,7 +88,7 @@ fn translate(file: &[u8], had: &dyn Fn(&str) -> Option<String>, unlocks: &dyn Fn
     for (i, name) in [(Shape, "Floating"), (Lyrics, "Lyrics"), (Hud, "Hud"), (Fullscreen, "HideInFullscreen"), (Hover, "HoverToOpen"), (Weather, "Weather"), (Fahrenheit, "Fahrenheit"), (Reserve, "ReserveTop"), (Sings, "LyricsInPill"),
         (Loads, "ShowDownloads"), (Jobs, "ShowJobs"), (Devices, "ShowDevices"), (Language, "ShowLanguage"), (Caps, "ShowCapsLock"), (Online, "ShowInternet"), (Spires, "VisualizerUnderCover"), (Pulse, "CoverPulse"), (Glow, "MusicGlow"),
         (Capture, "HideFromCapture"), (Track, "ShowTrackChange"), (Charger, "ShowCharger"), (Privacy, "ShowPrivacy"), (Two, "TwoAtOnce"), (Chime, "ReminderSound"), (Hanafi, "PrayerHanafi"), (PrayNow, "PrayerAtTime"), (PraySound, "PrayerSound"),
-        (Notify, "Notify"), (Bubble, "NotifyBubble"), (CallPrivate, "NotifyCallPrivate"), (FocusQuiet, "NotifyFocusQuiet"), (SearchFiles, "SearchFiles"), (SearchCopied, "SearchCopied"), (SearchWeb, "SearchWeb")] {
+        (Notify, "Notify"), (NotifyOnly, "NotifyOnlyHere"), (Bubble, "NotifyBubble"), (CallPrivate, "NotifyCallPrivate"), (FocusQuiet, "NotifyFocusQuiet"), (SearchFiles, "SearchFiles"), (SearchCopied, "SearchCopied"), (SearchWeb, "SearchWeb")] {
         match get(name) { Some(b"true") => set.set(i, 1), Some(b"false") => set.set(i, 0), _ => {} }
     }
     for (i, name) in [(ClockWeight, "ClockWeight"), (Opens, "HoverDelay"), (Closes, "CloseDelay"), (Size, "ClosedSize"), (Motion, "Motion"), (LowAt, "LowBatteryAt"), (Break, "BreakEvery"), (Later, "SnoozeMinutes"), (Meeting, "MeetingNotice"),
@@ -218,6 +219,39 @@ pub fn first(from: Option<&PathBuf>, here: Option<&PathBuf>) -> bool {
     !FILES.iter().any(|f| here.join(f).exists()) && from.exists() && bring(from, here)
 }
 
+/// 2.0.0 had no "Only on the island". Who had it on before moving to that version gets it back.
+pub fn only_here(from: Option<&PathBuf>, here: Option<&PathBuf>) {
+    let (Some(from), Some(here)) = (from, here) else { return };
+    let set = std::fs::read_to_string(here.join("settings.txt")).unwrap_or_default();
+    if !here.join(MARK).exists() || set.lines().any(|l| l.starts_with("notify-only\t")) { return; }
+    let Ok(file) = std::fs::read(from) else { return };
+    let on = json::at(file.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(&file), &["NotifyOnlyHere"]) == Some(b"true");
+    crate::store(here, "settings.txt", format!("{set}notify-only\t{}\n", on as u8));
+}
+
+/// Your own pictures for the look buttons come over once, also for who moved before these did. The old ones stay.
+pub fn pictures(from: Option<&PathBuf>, here: Option<&PathBuf>) {
+    let (Some(from), Some(to)) = (from.and_then(|f| f.parent()).map(|d| d.join("looks")), here.map(|h| h.join("looks"))) else { return };
+    if to.exists() || !from.is_dir() || std::fs::create_dir_all(&to).is_err() { return; }
+    for s in Skin::ALL { let n = picture(s); let _ = std::fs::copy(from.join(&n), to.join(n)); }
+}
+
+fn picture(s: Skin) -> String { s.sign().name.to_lowercase() + ".png" }
+
+/// Those that are there and open, n by n pixels and round.
+pub fn signs(here: Option<&Path>, n: u32) -> [Vec<u8>; 13] {
+    Skin::ALL.map(|s| {
+        let Some(Ok([mut px])) = here.and_then(|h| std::fs::read(h.join("looks").join(picture(s))).ok()).map(|f| crate::draw::decode(&f, [n])) else { return vec![] };
+        let half = n as f64 / 2.0;
+        for (i, p) in px.chunks_exact_mut(4).enumerate() {
+            let far = (((i as u32 % n) as f64 + 0.5 - half).powi(2) + ((i as u32 / n) as f64 + 0.5 - half).powi(2)).sqrt();
+            let k = (half + 0.5 - far).clamp(0.0, 1.0);
+            for c in p { *c = (*c as f64 * k).round() as u8; }
+        }
+        px
+    })
+}
+
 impl Island {
     pub fn look_for_old(&mut self) {
         if self.page.forms.old == Old::Done { return; }
@@ -274,7 +308,7 @@ mod tests {
   "LowBatteryAt": 0, "InFront": "music", "BreakEvery": 20, "TranslateTarget": "zh-CN", "CalendarLink": "AQID/w==", "DeadlineLink": "nonsense!",
   "Deadlines": [{"Id": "9@x", "Title": "Lab 3", "Course": "AI445", "CourseName": "Robots", "Due": "2027-01-05T00:00:00", "Done": true, "Told": 2}, {"Id": "", "Title": "x"}],
   "WeatherCity": null, "WeatherLat": 0, "WeatherLon": 0, "PrayerCity": "Lund", "PrayerLat": 55.7, "PrayerLon": 13.19, "PrayerCountry": "SE", "PrayerMethod": "turkey", "PrayerAdjust": [1, 0, -2, 0, 99],
-  "NotifyShows": "sender", "NotifyApps": {"a!b\u002B": "Zed", "c": "Mail"}, "NotifyMuted": ["c", "gone"], "SearchUsed": {"app:x!y": 4, "do:tab:TabNotes": 2, "set:ms-settings:about": 1}
+  "NotifyOnlyHere": true, "NotifyShows": "sender", "NotifyApps": {"a!b\u002B": "Zed", "c": "Mail"}, "NotifyMuted": ["c", "gone"], "SearchUsed": {"app:x!y": 4, "do:tab:TabNotes": 2, "set:ms-settings:about": 1}
 }"##;
 
     fn moved(old: &str, had: &[(&str, &str)]) -> Vec<(&'static str, String)> { translate(old.as_bytes(), &|n| had.iter().find(|h| h.0 == n).map(|h| h.1.into()), &|h| h == "010203ff").unwrap() }
@@ -286,7 +320,7 @@ mod tests {
         let s = Settings::load(file(&k, "settings.txt").unwrap());
         use Item::*;
         for (i, v) in [(Shape, 1), (Lyrics, 0), (Hover, 0), (Over, 1), (ClockFont, 5), (ClockWeight, 2), (ClockColour, 9), (Beside, 2), (Side, 4), (Wheel, 2), (MiddleClick, 8), (RightClick, 0), (Opens, 350), (Closes, 5000), (Look, 10), (Colour, 5), (Size, 2), (Idle, 3),
-            (LowAt, 0), (InFront, 2), (Break, 20), (Target, 7), (Method, 9), (Adjust0, 1), (Adjust2, -2), (Adjust4, 60), (NotifyShows, 1), (Glow, 1), (Hud, 1)] { assert_eq!(s.get(i), v, "{i:?}"); }
+            (LowAt, 0), (InFront, 2), (Break, 20), (Target, 7), (Method, 9), (Adjust0, 1), (Adjust2, -2), (Adjust4, 60), (NotifyShows, 1), (NotifyOnly, 1), (Glow, 1), (Hud, 1)] { assert_eq!(s.get(i), v, "{i:?}"); }
         assert_eq!(file(&k, "notes.txt"), Some("First\nSecond\t✓"));
         assert_eq!(file(&k, "shelf.txt"), Some("C:\\a\\Boat plan.txt\nD:\\مرسى\n"));
         assert_eq!(file(&k, "shortcuts.txt"), Some("Harbour\thttps://example.com/?a=1&b=2\n"));
@@ -299,6 +333,40 @@ mod tests {
         assert_eq!(file(&k, "moodle.key"), None); // one that Windows does not open is left out
         assert_eq!(file(&k, "prayer.txt"), Some("Lund\t55.7\t13.19\tSE\n"));
         assert_eq!((file(&k, "city.txt"), file(&k, DISPLAY)), (None, Some(r"\\.\DISPLAY2")));
+    }
+
+    #[test]
+    fn only_on_the_island_comes_back_once() {
+        let d = std::env::temp_dir().join(format!("skerry-only-{}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        let (old, set) = (d.join("old.json"), d.join("settings.txt"));
+        std::fs::write(&old, "\u{FEFF}{\"Notify\": true, \"NotifyOnlyHere\": true}").unwrap();
+        std::fs::write(&set, "look\t1\n").unwrap();
+        let go = || { only_here(Some(&old), Some(&d)); std::fs::read_to_string(&set).unwrap() };
+        assert_eq!(go(), "look\t1\n"); // nothing was ever brought over
+        std::fs::write(d.join(MARK), "1").unwrap();
+        assert_eq!(go(), "look\t1\nnotify-only\t1\n");
+        std::fs::write(&set, "look\t1\nnotify-only\t0\n").unwrap(); // you switched it off since
+        assert_eq!(go(), "look\t1\nnotify-only\t0\n");
+        let _ = std::fs::remove_dir_all(d);
+    }
+
+    #[test]
+    fn your_own_pictures_come_over_once() {
+        let d = std::env::temp_dir().join(format!("skerry-looks-{}", std::process::id()));
+        let (old, new) = (d.join("old"), d.join("new"));
+        std::fs::create_dir_all(old.join("looks")).unwrap();
+        for (n, t) in [("suit.png", "one"), ("ink.png", "two"), ("other.png", "x")] { std::fs::write(old.join("looks").join(n), t).unwrap(); }
+        let go = || pictures(Some(&old.join("settings.json")), Some(&new));
+        go();
+        let mut all: Vec<_> = std::fs::read_dir(new.join("looks")).unwrap().map(|f| f.unwrap().file_name().into_string().unwrap()).collect();
+        all.sort();
+        assert_eq!(all, ["ink.png", "suit.png"]);
+        std::fs::remove_file(new.join("looks/ink.png")).unwrap(); // one you take away stays away
+        go();
+        assert!(!new.join("looks/ink.png").exists() && old.join("looks/ink.png").exists());
+        assert!(signs(Some(&new), 43).iter().all(|s| s.is_empty())); // no picture in it: the drawn one does
+        let _ = std::fs::remove_dir_all(d);
     }
 
     #[test]

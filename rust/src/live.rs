@@ -1,6 +1,7 @@
 //! What keeps the widgets, the notifications and their notices going: each reader works only while something needs it.
 
 use super::*;
+use crate::quiet::Quiet;
 use crate::camera::{Camera, Sight};
 use crate::draw::Box as Part;
 use crate::due::{self, Due};
@@ -92,9 +93,16 @@ impl Island {
     pub fn listen(&mut self) {
         let on = self.page.set.on(Item::Notify);
         if !on { self.live.feed = None; self.page.inbox.list.clear(); self.page.inbox.missed.clear(); } else if self.live.feed.is_none() { self.live.feed = Feed::start(self.live.pretend.clone(), wake(FEED)); }
+        self.hush(true);
         self.look_at_windows();
     }
+
+    fn quiet(&self) -> Quiet { Quiet { pretend: self.live.pretend.clone(), kept: self.kept_in.clone() } }
+    /// Windows' own pop-ups stay away while you want them only here. They come back when the island leaves.
+    pub fn hush(&self, running: bool) -> bool { self.quiet().apply(running && self.page.set.on(Item::Notify) && self.page.set.on(Item::NotifyOnly)) }
+
     fn look_at_windows(&mut self) {
+        if self.page.set.on(Item::NotifyOnly) && self.quiet().off_by_you() { self.choose(Item::NotifyOnly, 0); }
         self.page.inbox.off = match &self.live.pretend { Some(d) => d.as_ref().is_some_and(|d| d.join("toasts-off").exists()), None => !windows_shows() };
         self.page.inbox.blocked = self.live.feed.as_ref().is_some_and(|f| !f.allowed());
     }
@@ -247,7 +255,7 @@ impl Island {
         let Some((list, fresh)) = feed.take() else { return self.whole_if_still(Tab::Messages) };
         self.page.inbox.list = list;
         self.page.inbox.sort_out();
-        if !fresh.is_empty() { self.look_at_calls(); }
+        if !fresh.is_empty() { self.look_at_calls(); self.look_at_windows(); }
         for m in fresh { self.arrived(m)?; }
         self.want_icons();
         self.aim();
@@ -515,6 +523,7 @@ impl Island {
     /// What one of these settings changes at once.
     pub fn chosen(&mut self, i: Item) {
         match i {
+            Item::NotifyOnly => if !self.hush(true) { self.page.set.set(Item::NotifyOnly, 0); self.flash("Windows doesn't allow it".into()); },
             Item::Notify | Item::CallPrivate => { self.listen(); self.sense(); }
             Item::Hud => self.hear(),
             Item::Lyrics => self.new_words(),
