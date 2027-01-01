@@ -59,7 +59,7 @@ namespace DynamicIsland
             ShapeGlass();
         }
 
-        static readonly Brush GlassTint = Frozen(new LinearGradientBrush(Color.FromArgb(0xA8, 0x0C, 0x0E, 0x14), Color.FromArgb(0xB8, 0x08, 0x09, 0x0D), 90));
+        static readonly Brush GlassTint = Frozen(new LinearGradientBrush(Color.FromArgb(0x98, 0x0C, 0x0E, 0x14), Color.FromArgb(0xA8, 0x08, 0x09, 0x0D), 90));
         static readonly Brush MessageOnGlass = Frozen(new SolidColorBrush(Color.FromRgb(0xE8, 0xEA, 0xEF)));
         static readonly Brush GlassBubble = Frozen(new SolidColorBrush(Color.FromArgb(0xF0, 0x12, 0x14, 0x1A)));
 

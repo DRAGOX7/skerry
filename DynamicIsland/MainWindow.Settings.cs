@@ -195,7 +195,7 @@ namespace DynamicIsland
                 ("sketch", "Sketch", "Black, drawn in pencil: strokes fan out on the beat", "#19191B", "M9,27 L11.5,20 L23,8.5 L27.5,13 L16,24.5 Z M11.5,20 L16,24.5 M20,11.5 L24.5,16 M19,28 C22,26 24,29 28,26", "#F2F2F2", false),
                 ("colony", "Colony", "Dark armour with a hanging bat; bats fly out when it opens, and a thrown blade brings each message", "#202125",
                     "M18,16.5 L19.2,16.2 L20.3,13 L21.5,16.8 L23.8,16.2 L27,14 L32.5,10.8 L31.2,15 L31.5,19 L28,18.8 L25.8,21.7 L22.9,20.8 L20.3,22.8 L18,26 L15.7,22.8 L13.1,20.8 L10.2,21.7 L8,18.8 L4.5,19 L4.8,15 L3.5,10.8 L9,14 L12.2,16.2 L14.5,16.8 L15.7,13 L16.8,16.2 Z", "#E09A5C", true),
-                ("glass", "Glass", "Clear glass over your desktop, frosted over windows; light glints across it when it opens and when a message comes", "#2F4A6E",
+                ("glass", "Glass", "Clear glass: what is behind it shows through; light glints across it when it opens and when a message comes", "#2F4A6E",
                     "M11,8.5 H25 A3.5,3.5 0 0 1 28.5,12 V24 A3.5,3.5 0 0 1 25,27.5 H11 A3.5,3.5 0 0 1 7.5,24 V12 A3.5,3.5 0 0 1 11,8.5 Z M12.5,21 L20,13 M16.5,23.5 L24.5,15", "#F4F7FC", false),
                 ("pixel", "Pixel", "A pixel city that follows the time of day; its windows light up with the music", "#1C3F6B",
                     "M8,28 V17 H14 V28 Z M15,28 V11 H21 V28 Z M22,28 V19 H28 V28 Z M24,8 H27 V11 H24 Z", "#FFE1A0", true),

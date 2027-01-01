@@ -10,12 +10,12 @@ namespace DynamicIsland
 {
     public partial class MainWindow
     {
-        // ------------------------------------------------------------------ the Glass look over the desktop: clear glass
+        // ------------------------------------------------------------------ the Glass look: clear glass
 
         // Windows' own blur is so strong that nothing behind it can be made out, and it cannot be turned down. Over the desktop the
-        // island knows what is behind it, your desktop picture, so it blurs that itself, only a little. Over a window it stays with
-        // Windows' blur, which follows whatever moves there and keeps words easy to read on a page of text. A moving wallpaper is not a
-        // picture the island can read: there Windows' blur is let through only in part, so the wallpaper itself shows and keeps moving.
+        // island knows what is behind it, your desktop picture, so it blurs that itself, only a little. It cannot read what a window
+        // or a moving wallpaper shows: there Windows' blur is let through only in part, so what is behind shows and keeps moving.
+        // Over a window the glass is a little darker, so the island's words stay easy to read on a page of text.
 
         const int ClearHeight = 520;
         Brush _clearGlass;
@@ -30,7 +30,7 @@ namespace DynamicIsland
         void LayGlass()
         {
             if (!LiveGlass) return;
-            _pane.Clear(!_glassOverApp && _wallMoves);
+            _pane.Clear(_glassOverApp || _wallMoves);
             IslandShape.Fill = GlassFill;
         }
 
