@@ -136,7 +136,6 @@ namespace DynamicIsland
             Native.AddClipboardFormatListener(_hwnd);
             if (_settings.HideFromCapture) Native.HideFromCapture(_hwnd, true);
             PlaceWindow();
-            if (GlassOn) { _clothPainted = default; ApplyLook(); } // the live glass needs the window first
 
             _tray = new TrayIcon(_hwnd, "Dynamic Island");
             _tray.AddItem(1, "Open island");
